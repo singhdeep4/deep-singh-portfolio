@@ -235,6 +235,7 @@ if (themeToggle) {
     'firebase & firestore': ['firebase', 'firestore'],
     'sql & mongodb': ['sql', 'mongodb', 'mongo'],
     'python': ['python'],
+    'java': ['java', 'oop', 'dsa'],
     'internet of things (iot)': ['iot', 'internet of things'],
     'git & github': ['git', 'github'],
     'vite & modern tooling': ['vite', 'tooling', 'build']
@@ -292,7 +293,16 @@ if (themeToggle) {
   const FEATURED_LIMIT = 6;
 
   // Built-in skills merged with Firestore entries (deduped by title)
+  // Put Java first so it always appears in the Featured tab
   const extraBuiltInSkills = [
+    {
+      title: 'Java',
+      category: 'backend',
+      iconClass: 'fab fa-java',
+      progress: 92,
+      tags: 'java, oop, dsa, backend',
+      featured: true
+    },
     {
       title: 'AutoCAD',
       category: 'tools',
@@ -336,7 +346,9 @@ if (themeToggle) {
   function mergeSkills(firestoreSkills) {
     const seen = new Set();
     const merged = [];
-    [...firestoreSkills, ...extraBuiltInSkills].forEach(skill => {
+    const prioritized = extraBuiltInSkills.filter(s => s.featured);
+    const others = extraBuiltInSkills.filter(s => !s.featured);
+    [...prioritized, ...firestoreSkills, ...others].forEach(skill => {
       const key = (skill.title || '').trim().toLowerCase();
       if (!key || seen.has(key)) return;
       seen.add(key);

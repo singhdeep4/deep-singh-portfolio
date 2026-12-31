@@ -261,6 +261,7 @@ const projectsCache = {};
 const skillsCache = {};
 
 const defaultSkills = [
+  { title: 'Java', category: 'backend', iconClass: 'fab fa-java', progress: 92, tags: 'Java, OOP, DSA, Backend' },
   { title: 'HTML5 & CSS3', category: 'frontend', iconClass: 'fab fa-html5', progress: 92, tags: 'HTML, CSS, HTML5, CSS3' },
   { title: 'JavaScript (ES6+)', category: 'frontend', iconClass: 'fab fa-js-square', progress: 88, tags: 'JavaScript, ES6, JS' },
   { title: 'React.js', category: 'frontend', iconClass: 'fab fa-react', progress: 84, tags: 'React, React.js, JSX' },
