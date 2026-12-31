@@ -3,43 +3,120 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard | Deep Singh Portfolio</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.2/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Admin Dashboard — Deep Singh Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+
+  <!-- Prevent theme flash: respect saved preference, else browser/OS theme -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      if (saved === 'light' || (!saved && prefersLight)) {
+        document.documentElement.classList.add('light-mode');
+      }
+    })();
+  </script>
+
   <style>
-    /* ===== RESET & BASE ===== */
+    /* =========================================================
+       ADMIN PANEL — WARM CHARCOAL & COPPER DESIGN SYSTEM
+       Matches main portfolio (Dark default + Warm Paper Light)
+       ========================================================= */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0f1117;
-      --surface: #161b27;
-      --surface-hover: #1d2335;
-      --border: rgba(255,255,255,0.08);
-      --accent: #6366f1;
-      --accent-light: #818cf8;
-      --accent-glow: rgba(99,102,241,0.2);
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --text: #e2e8f0;
-      --text-muted: #8892b0;
-      --input-bg: #0b0d12;
-      --radius: 10px;
-      --radius-sm: 6px;
+      --bg:             #0d0d0c;
+      --bg-subtle:      #121210;
+      --surface:        #161614;
+      --surface-2:      #20201d;
+      --border:         rgba(255, 252, 245, 0.08);
+      --border-2:       rgba(255, 252, 245, 0.14);
+      --text:           #f5f2eb;
+      --text-secondary: #cfcac0;
+      --text-muted:     #8f8a80;
+      --input-bg:       #10100e;
+      --accent:         #e07a3d;
+      --accent-strong:  #c86428;
+      --accent-soft:    rgba(224, 122, 61, 0.13);
+      --accent-border:  rgba(224, 122, 61, 0.34);
+      --accent-shadow:  rgba(200, 100, 40, 0.3);
+      --success:        #4d9e6a;
+      --success-soft:   rgba(77, 158, 106, 0.14);
+      --danger:         #dc5a50;
+      --danger-soft:    rgba(220, 90, 80, 0.14);
+      --danger-border:  rgba(220, 90, 80, 0.34);
+      --header-bg:      rgba(13, 13, 12, 0.85);
+      --shadow-sm:      0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-lg:      0 24px 60px rgba(0, 0, 0, 0.58);
+      --radius:         14px;
+      --radius-sm:      9px;
+      --radius-pill:    999px;
+      --font-display:   'Space Grotesk', system-ui, sans-serif;
+      --font-body:      'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono:      'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    html.light-mode,
+    body.light-mode {
+      --bg:             #f6f3ed;
+      --bg-subtle:      #ede9e0;
+      --surface:        #fffdf9;
+      --surface-2:      #ebe6dc;
+      --border:         rgba(28, 25, 20, 0.09);
+      --border-2:       rgba(28, 25, 20, 0.15);
+      --text:           #1c1914;
+      --text-secondary: #443f36;
+      --text-muted:     #6e685d;
+      --input-bg:       #f9f6f1;
+      --accent:         #b85218;
+      --accent-strong:  #9e4412;
+      --accent-soft:    rgba(184, 82, 24, 0.09);
+      --accent-border:  rgba(184, 82, 24, 0.28);
+      --accent-shadow:  rgba(158, 68, 18, 0.22);
+      --success:        #2f7349;
+      --success-soft:   rgba(47, 115, 73, 0.11);
+      --danger:         #b83a30;
+      --danger-soft:    rgba(184, 58, 48, 0.09);
+      --danger-border:  rgba(184, 58, 48, 0.26);
+      --header-bg:      rgba(246, 243, 237, 0.88);
+      --shadow-sm:      0 2px 8px rgba(28, 25, 20, 0.05);
+      --shadow-lg:      0 22px 50px rgba(28, 25, 20, 0.14);
     }
 
     body {
-      font-family: 'Outfit', sans-serif;
+      font-family: var(--font-body);
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      line-height: 1.55;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* ===== SCROLLBAR ===== */
-    ::-webkit-scrollbar { width: 6px; }
+    /* Subtle warm ambient glow */
+    .bg-glow {
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 680px;
+      height: 440px;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
     /* ===== LOGIN SCREEN ===== */
     #login-screen {
@@ -54,474 +131,773 @@
 
     .login-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 44px 40px;
+      border: 1px solid var(--border-2);
+      border-radius: 20px;
+      padding: 44px 36px;
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       text-align: center;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-      animation: fadeInUp 0.4s ease;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      z-index: 2;
+      animation: fadeUp 0.35s ease;
     }
 
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
     .login-logo {
-      width: 60px;
-      height: 60px;
-      background: var(--surface-hover);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      width: 56px;
+      height: 56px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 0 auto 20px;
-      font-size: 24px;
+      font-size: 22px;
       color: var(--accent);
     }
 
+    .login-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+
     .login-card h1 {
-      font-size: 1.6rem;
+      font-family: var(--font-display);
+      font-size: 1.65rem;
       font-weight: 700;
+      letter-spacing: -0.03em;
       margin-bottom: 8px;
     }
 
     .login-card p {
       color: var(--text-muted);
-      margin-bottom: 32px;
-      font-size: 0.92rem;
-      line-height: 1.5;
+      margin-bottom: 28px;
+      font-size: 0.9rem;
     }
 
     #login-btn {
       width: 100%;
-      padding: 12px 20px;
-      background: var(--accent);
+      padding: 13px 20px;
+      background: var(--accent-strong);
       border: none;
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-pill);
       color: #fff;
-      font-family: 'Outfit', sans-serif;
-      font-size: 0.95rem;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      transition: background 0.2s ease;
+      box-shadow: 0 6px 20px var(--accent-shadow);
+      transition: all 0.2s ease;
     }
 
-    #login-btn:hover {
-      background: var(--accent-light);
+    #login-btn:hover { background: var(--accent); transform: translateY(-1px); }
+    #login-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .login-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
     }
 
-    #login-btn:active { transform: translateY(0); }
-
-    #login-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
+    .login-back:hover { color: var(--accent); }
 
     .login-error {
       margin-top: 16px;
-      padding: 12px 16px;
-      background: rgba(239,68,68,0.15);
-      border: 1px solid rgba(239,68,68,0.3);
+      padding: 12px 14px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
       border-radius: var(--radius-sm);
-      color: #fca5a5;
-      font-size: 0.9rem;
+      color: var(--danger);
+      font-size: 0.86rem;
       display: none;
     }
 
-    /* ===== DASHBOARD ===== */
+    /* ===== DASHBOARD SHELL ===== */
     #dashboard-screen {
       display: none;
       position: relative;
       z-index: 1;
+      min-height: 100vh;
     }
 
-    /* --- TOP NAV --- */
+    /* Top Nav */
     .admin-nav {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(10,14,26,0.85);
-      backdrop-filter: blur(16px);
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 0 32px;
+      padding: 0 28px;
+      height: 64px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
+      gap: 16px;
     }
 
     .admin-nav-brand {
       display: flex;
       align-items: center;
       gap: 12px;
+      font-family: var(--font-display);
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text);
     }
 
-    .admin-nav-brand .brand-icon {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, var(--accent), #3b82f6);
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 15px;
     }
 
     .admin-nav-right {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-2);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #fff;
     }
 
     #user-info {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 6px 14px;
-      background: var(--surface);
+      gap: 9px;
+      padding: 5px 12px 5px 6px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 50px;
+      border-radius: var(--radius-pill);
     }
 
     #user-avatar {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background: var(--accent);
+      background: var(--accent-strong);
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
 
     #user-email-display {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      max-width: 200px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      max-width: 190px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     #logout-btn {
-      padding: 8px 16px;
-      background: rgba(239,68,68,0.15);
-      border: 1px solid rgba(239,68,68,0.3);
-      border-radius: var(--radius-sm);
-      color: #fca5a5;
-      font-family: 'Outfit', sans-serif;
-      font-size: 0.85rem;
+      padding: 7px 14px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-pill);
+      color: var(--danger);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
       transition: all 0.2s ease;
     }
 
-    #logout-btn:hover {
-      background: rgba(239,68,68,0.25);
-      border-color: rgba(239,68,68,0.5);
+    #logout-btn:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* Tab Bar */
+    .tab-bar-wrap {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
     }
 
-    /* --- TABS --- */
     .tab-bar {
+      max-width: 980px;
+      margin: 0 auto;
       display: flex;
       gap: 4px;
-      padding: 24px 32px 0;
-      border-bottom: 1px solid var(--border);
-      background: rgba(0,0,0,0.15);
+      padding: 12px 24px;
       overflow-x: auto;
+      scrollbar-width: none;
     }
+
+    .tab-bar::-webkit-scrollbar { display: none; }
 
     .tab-btn {
-      padding: 10px 20px 12px;
+      padding: 8px 16px;
       background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
       color: var(--text-muted);
-      font-family: 'Outfit', sans-serif;
-      font-size: 0.95rem;
+      font-family: var(--font-body);
+      font-size: 0.86rem;
       font-weight: 500;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       white-space: nowrap;
       transition: all 0.2s ease;
-      position: relative;
-      bottom: -1px;
     }
 
-    .tab-btn:hover { color: var(--text); }
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
 
     .tab-btn.active {
-      color: var(--accent-light);
-      border-bottom-color: var(--accent);
+      color: #fff;
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      box-shadow: 0 3px 12px var(--accent-shadow);
     }
 
     .tab-badge {
-      background: var(--accent);
-      color: #fff;
+      background: rgba(255, 255, 255, 0.16);
+      color: inherit;
+      font-family: var(--font-mono);
       font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 10px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 99px;
       min-width: 20px;
       text-align: center;
     }
 
-    /* --- CONTENT AREA --- */
+    .tab-btn:not(.active) .tab-badge {
+      background: var(--surface-2);
+      color: var(--text-secondary);
+    }
+
+    /* Main Content */
     .dashboard-content {
-      padding: 32px;
-      max-width: 900px;
+      padding: 32px 24px 64px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+    .tab-panel.active { display: block; animation: fadeUp 0.25s ease; }
 
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .section-header { margin-bottom: 24px; }
 
-    /* ===== SECTION HEADER ===== */
-    .section-header {
-      margin-bottom: 24px;
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
     }
 
     .section-header h2 {
-      font-size: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
       font-weight: 700;
+      letter-spacing: -0.03em;
       margin-bottom: 4px;
     }
 
-    .section-header p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
+    .section-header p { color: var(--text-muted); font-size: 0.92rem; }
 
-    /* ===== CARD ===== */
+    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 28px;
-      margin-bottom: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
     }
 
     .card-title {
+      font-family: var(--font-display);
       font-size: 1rem;
       font-weight: 600;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text);
+    }
+
+    .card-title i { color: var(--accent); }
+
+    /* Stats Grid */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .stat-value.live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      color: var(--success);
+      min-height: 36px;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 4px var(--success-soft);
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Quick Links */
+    .quick-links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .quick-link-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .quick-link-item:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .quick-link-item i { color: var(--accent); width: 18px; text-align: center; }
+
+    /* Highlight Banner */
+    .source-card {
+      background: linear-gradient(145deg, var(--surface) 0%, var(--accent-soft) 180%);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 22px;
       margin-bottom: 20px;
+    }
+
+    .source-card h3 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--accent-light);
     }
 
-    /* ===== FORM ELEMENTS ===== */
+    .source-card h3 i { color: var(--accent); }
+
+    .source-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Forms */
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
     }
 
-    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
+    .form-group { margin-bottom: 15px; }
 
     .form-group label {
       display: block;
       margin-bottom: 6px;
-      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--text-muted);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
     }
 
     .form-group input[type="text"],
     .form-group input[type="url"],
     .form-group input[type="email"],
+    .form-group input[type="number"],
     .form-group textarea,
     .form-group select {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 13px;
       background: var(--input-bg);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-2);
       border-radius: var(--radius-sm);
       color: var(--text);
-      font-family: 'Outfit', sans-serif;
-      font-size: 0.95rem;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
       outline: none;
       resize: vertical;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .form-group input:focus,
     .form-group textarea:focus,
     .form-group select:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
-
-    .form-group input[type="file"] {
-      width: 100%;
-      padding: 10px 14px;
-      background: var(--input-bg);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius-sm);
-      color: var(--text-muted);
-      font-family: 'Outfit', sans-serif;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: border-color 0.2s ease;
-    }
-
-    .form-group input[type="file"]:hover { border-color: var(--accent); }
 
     .form-hint {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
-    .or-divider {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      margin: 8px 0;
-      position: relative;
-    }
-
-    .or-divider::before, .or-divider::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      width: 40%;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .or-divider::before { left: 0; }
-    .or-divider::after { right: 0; }
-
-    /* ===== BUTTONS ===== */
+    /* Buttons */
     .btn {
-      padding: 12px 24px;
-      border: none;
-      border-radius: var(--radius-sm);
-      font-family: 'Outfit', sans-serif;
-      font-size: 0.95rem;
+      padding: 11px 20px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-body);
+      font-size: 0.89rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      text-decoration: none;
       transition: all 0.2s ease;
+      white-space: nowrap;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #5b21b6);
+      background: var(--accent-strong);
       color: #fff;
-      box-shadow: 0 4px 15px var(--accent-glow);
+      box-shadow: 0 4px 14px var(--accent-shadow);
     }
 
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 25px var(--accent-glow);
-    }
+    .btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-danger {
-      background: rgba(239,68,68,0.15);
-      border: 1px solid rgba(239,68,68,0.3);
-      color: #fca5a5;
-    }
-
-    .btn-danger:hover {
-      background: rgba(239,68,68,0.25);
-    }
-
-    .btn-ghost {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--border-2);
       color: var(--text);
     }
 
-    .btn-ghost:hover { background: var(--surface-hover); }
+    .btn-secondary:hover { border-color: var(--accent-border); background: var(--accent-soft); }
 
-    .btn-sm {
-      padding: 7px 14px;
-      font-size: 0.85rem;
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
     }
 
-    .btn-full { width: 100%; justify-content: center; }
+    .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
 
-    /* ===== STATUS MESSAGE ===== */
+    .btn-ghost {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover { border-color: var(--border-2); color: var(--text); }
+
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+    .btn-full { width: 100%; }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Item List */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.2s ease;
+    }
+
+    .list-item:hover { border-color: var(--accent-border); }
+
+    .list-item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .list-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .list-item-info strong {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-item-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-item-tags {
+      display: inline-block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+    }
+
+    .list-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state i { font-size: 32px; margin-bottom: 10px; opacity: 0.4; display: block; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* About preview */
+    .about-preview {
+      padding: 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      line-height: 1.72;
+      color: var(--text-secondary);
+      min-height: 80px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 18px;
+      padding: 26px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: fadeUp 0.22s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-head h3 i { color: var(--accent); }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover { color: var(--text); border-color: var(--border-2); }
+
+    /* Toast */
     .status-toast {
       position: fixed;
-      bottom: 30px;
-      right: 30px;
-      padding: 14px 20px;
-      border-radius: var(--radius);
-      font-weight: 600;
-      font-size: 0.9rem;
+      bottom: 24px;
+      right: 24px;
+      padding: 13px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      font-size: 0.88rem;
       display: none;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
-      z-index: 9999;
-      animation: slideInRight 0.3s ease;
+      box-shadow: var(--shadow-lg);
+      z-index: 2000;
       max-width: 360px;
+      animation: slideIn 0.25s ease;
     }
 
-    @keyframes slideInRight {
-      from { opacity: 0; transform: translateX(20px); }
-      to   { opacity: 1; transform: translateX(0); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
     .status-toast.success {
-      background: rgba(16,185,129,0.2);
-      border: 1px solid rgba(16,185,129,0.4);
-      color: #6ee7b7;
       display: flex;
+      background: var(--surface);
+      border: 1px solid var(--success);
+      color: var(--success);
     }
 
     .status-toast.error {
-      background: rgba(239,68,68,0.2);
-      border: 1px solid rgba(239,68,68,0.4);
-      color: #fca5a5;
       display: flex;
+      background: var(--surface);
+      border: 1px solid var(--danger);
+      color: var(--danger);
     }
 
     .status-toast.loading {
-      background: rgba(124,58,237,0.2);
-      border: 1px solid rgba(124,58,237,0.4);
-      color: var(--accent-light);
       display: flex;
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
     }
 
     .spinner {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border: 2px solid transparent;
       border-top-color: currentColor;
       border-radius: 50%;
@@ -531,279 +907,29 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ===== PROJECT LIST ===== */
-    .project-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .project-item {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      transition: all 0.2s ease;
-    }
-
-    .project-item:hover {
-      background: var(--surface-hover);
-      border-color: rgba(124,58,237,0.3);
-    }
-
-    .project-item-thumb {
-      width: 60px;
-      height: 60px;
-      border-radius: var(--radius-sm);
-      object-fit: cover;
-      background: linear-gradient(135deg, var(--accent), #3b82f6);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      color: #fff;
-    }
-
-    .project-item-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: var(--radius-sm);
-    }
-
-    .project-item-info {
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .project-item-info strong {
-      display: block;
-      font-weight: 600;
-      font-size: 0.95rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .project-item-info span {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: block;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .project-item-actions {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--text-muted);
-    }
-
-    .empty-state i {
-      font-size: 40px;
-      margin-bottom: 12px;
-      opacity: 0.4;
-      display: block;
-    }
-
-    .empty-state p { font-size: 0.9rem; }
-
-    /* ===== STATS BAR ===== */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      text-align: center;
-      transition: all 0.2s ease;
-    }
-
-    .stat-card:hover {
-      background: var(--surface-hover);
-      border-color: rgba(124,58,237,0.3);
-    }
-
-    .stat-card .stat-value {
-      font-size: 2rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--accent-light), #93c5fd);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .stat-card .stat-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    /* ===== QUICK LINKS ===== */
-    .quick-links-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .quick-link-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      text-decoration: none;
-      color: var(--text);
-      transition: all 0.2s ease;
-    }
-
-    .quick-link-item:hover {
-      background: var(--surface-hover);
-      border-color: var(--accent);
-      color: var(--accent-light);
-    }
-
-    .quick-link-item i {
-      font-size: 18px;
-      width: 24px;
-      text-align: center;
-      color: var(--accent-light);
-    }
-
-    .quick-link-text { font-size: 0.9rem; font-weight: 500; }
-
-    /* ===== MEDIA TOGGLE ===== */
-    .media-toggle {
-      display: flex;
-      gap: 0;
-      margin-bottom: 16px;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-    }
-
-    .media-toggle-btn {
-      flex: 1;
-      padding: 10px;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-family: 'Outfit', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .media-toggle-btn.active {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .media-section { display: none; }
-    .media-section.active { display: block; }
-
-    /* ===== ABOUT EDITOR ===== */
-    .about-preview {
-      padding: 16px;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      line-height: 1.7;
-      color: var(--text-muted);
-      min-height: 80px;
-    }
-
-    /* ===== GITHUB LINKS SECTION ===== */
-    .github-links-card {
-      background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(59,130,246,0.1));
-      border: 1px solid rgba(124,58,237,0.3);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-
-    .github-links-card h3 {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--accent-light);
-    }
-
-    .github-links-card p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    .github-profile-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      background: rgba(0,0,0,0.3);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: all 0.2s ease;
-    }
-
-    .github-profile-link:hover {
-      border-color: var(--accent);
-      color: var(--accent-light);
-    }
-
-    @media (max-width: 768px) {
+    /* Responsive */
+    @media (max-width: 680px) {
       .admin-nav { padding: 0 16px; }
-      .tab-bar { padding: 16px 16px 0; }
-      .dashboard-content { padding: 20px 16px; }
-      .stats-bar { grid-template-columns: 1fr; }
-      .quick-links-grid { grid-template-columns: 1fr; }
       #user-email-display { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr; }
+      .list-item { flex-wrap: wrap; }
+      .list-item-actions { width: 100%; justify-content: flex-end; }
     }
   </style>
 </head>
 <body>
+  <div class="bg-glow" aria-hidden="true"></div>
 
   <!-- ===== LOGIN SCREEN ===== -->
   <div id="login-screen">
     <div class="login-card">
-      <div class="login-logo">🔐</div>
+      <div class="login-logo"><i class="fas fa-shield-halved"></i></div>
+      <span class="login-eyebrow">Portfolio CMS</span>
       <h1>Admin Dashboard</h1>
-      <p>Sign in with your authorized Google Account to access portfolio management.</p>
+      <p>Sign in with your authorized Google account to manage projects, skills, bio, and contact details.</p>
       <button id="login-btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
           <path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
@@ -812,175 +938,162 @@
         Sign in with Google
       </button>
       <div class="login-error" id="login-error"></div>
+      <a href="index.html" class="login-back"><i class="fas fa-arrow-left"></i> Back to portfolio</a>
     </div>
   </div>
 
   <!-- ===== DASHBOARD ===== -->
   <div id="dashboard-screen">
-
-    <!-- Top Nav -->
     <nav class="admin-nav">
-      <div class="admin-nav-brand">
-        <div class="brand-icon">🛡️</div>
+      <a href="index.html" class="admin-nav-brand">
+        <span class="brand-icon"><i class="fas fa-sliders"></i></span>
         <span>Portfolio Admin</span>
-      </div>
+      </a>
       <div class="admin-nav-right">
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="icon-btn" title="Open Live Portfolio" aria-label="Open Live Portfolio">
+          <i class="fas fa-external-link-alt"></i>
+        </a>
+        <button id="theme-toggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+          <i class="fas fa-moon"></i>
+        </button>
         <div id="user-info">
-          <div id="user-avatar"><i class="fas fa-user" style="font-size:11px;"></i></div>
-          <span id="user-email-display">Loading...</span>
+          <div id="user-avatar">D</div>
+          <span id="user-email-display">Loading…</span>
         </div>
         <button id="logout-btn">
-          <i class="fas fa-sign-out-alt"></i> Logout
+          <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
         </button>
       </div>
     </nav>
 
-    <!-- Tab Bar -->
-    <div class="tab-bar">
-      <button class="tab-btn active" data-tab="overview">
-        <i class="fas fa-chart-line"></i> Overview
-      </button>
-      <button class="tab-btn" data-tab="projects">
-        <i class="fas fa-folder-open"></i> Projects
-        <span class="tab-badge" id="projects-count">0</span>
-      </button>
-      <button class="tab-btn" data-tab="skills">
-        <i class="fas fa-lightbulb"></i> Skills
-        <span class="tab-badge" id="skills-count">0</span>
-      </button>
-      <button class="tab-btn" data-tab="quick-add">
-        <i class="fas fa-bolt"></i> Quick Add
-      </button>
-      <button class="tab-btn" data-tab="about">
-        <i class="fas fa-user-edit"></i> About Me
-      </button>
-      <button class="tab-btn" data-tab="contact">
-        <i class="fas fa-address-book"></i> Contact Info
-      </button>
+    <div class="tab-bar-wrap">
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="overview" role="tab"><i class="fas fa-home"></i> Overview</button>
+        <button class="tab-btn" data-tab="projects" role="tab"><i class="fas fa-folder-open"></i> Projects <span class="tab-badge" id="projects-count">0</span></button>
+        <button class="tab-btn" data-tab="skills" role="tab"><i class="fas fa-layer-group"></i> Skills <span class="tab-badge" id="skills-count">0</span></button>
+        <button class="tab-btn" data-tab="quick-add" role="tab"><i class="fas fa-bolt"></i> Quick Add</button>
+        <button class="tab-btn" data-tab="about" role="tab"><i class="fas fa-user-pen"></i> About</button>
+        <button class="tab-btn" data-tab="contact" role="tab"><i class="fas fa-address-book"></i> Contact</button>
+      </div>
     </div>
 
-    <!-- Dashboard Content -->
-    <div class="dashboard-content">
-
+    <main class="dashboard-content">
       <!-- ===== OVERVIEW TAB ===== -->
       <div class="tab-panel active" id="tab-overview">
         <div class="section-header">
-          <h2>Welcome back! 👋</h2>
-          <p>Here's a quick overview of your portfolio content.</p>
+          <span class="section-eyebrow">Dashboard</span>
+          <h2>Welcome back, Deep</h2>
+          <p>Manage everything on your portfolio in real time via Firestore.</p>
         </div>
 
         <div class="stats-bar">
           <div class="stat-card">
             <div class="stat-value" id="stat-projects">0</div>
-            <div class="stat-label">Projects</div>
+            <div class="stat-label">Firestore Projects</div>
           </div>
           <div class="stat-card">
-            <div class="stat-value">1</div>
-            <div class="stat-label">Admin User</div>
+            <div class="stat-value" id="stat-skills">0</div>
+            <div class="stat-label">Firestore Skills</div>
           </div>
           <div class="stat-card">
-            <div class="stat-value">🟢</div>
-            <div class="stat-label">Status Live</div>
+            <div class="stat-value live"><span class="live-dot"></span> Connected</div>
+            <div class="stat-label">Database Status</div>
           </div>
         </div>
 
-        <div class="github-links-card">
-          <h3><i class="fab fa-github"></i> &nbsp;Your Project Sources</h3>
-          <p>Copy project links from your GitHub to add them via the admin panel. Here are your quick access links:</p>
-          <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <a href="https://github.com/singhdeep4" target="_blank" class="github-profile-link">
-              <i class="fab fa-github"></i> github.com/singhdeep4
+        <div class="source-card">
+          <h3><i class="fab fa-github"></i> Project Sources</h3>
+          <p>Quickly grab repo links from GitHub or live deployments from Vercel to add to your showcase.</p>
+          <div class="btn-row">
+            <a href="https://github.com/singhdeep4?tab=repositories" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+              <i class="fab fa-github"></i> GitHub Repos
             </a>
-            <a href="https://github.com/singhdeep4?tab=repositories" target="_blank" class="github-profile-link">
-              <i class="fas fa-folder"></i> View All Repositories
+            <a href="https://ayurkaya-clinic-ochre.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+              <i class="fas fa-arrow-up-right-from-square"></i> Ayurkaya Live
             </a>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title"><i class="fas fa-link"></i> Quick Actions</div>
+          <div class="card-title"><i class="fas fa-bolt"></i> Quick Actions</div>
           <div class="quick-links-grid">
-            <a href="index.html" target="_blank" class="quick-link-item">
-              <i class="fas fa-external-link-alt"></i>
-              <span class="quick-link-text">View Live Portfolio</span>
+            <a href="index.html" target="_blank" rel="noopener noreferrer" class="quick-link-item">
+              <i class="fas fa-external-link-alt"></i> View Live Portfolio
             </a>
-            <a href="#" class="quick-link-item" onclick="switchTab('projects'); return false;">
-              <i class="fas fa-plus-circle"></i>
-              <span class="quick-link-text">Add New Project</span>
+            <a href="#" class="quick-link-item" data-switch-tab="projects">
+              <i class="fas fa-plus-circle"></i> Add or Edit Project
             </a>
-            <a href="#" class="quick-link-item" onclick="switchTab('quick-add'); return false;">
-              <i class="fas fa-bolt"></i>
-              <span class="quick-link-text">Quick Add by URL</span>
+            <a href="#" class="quick-link-item" data-switch-tab="skills">
+              <i class="fas fa-layer-group"></i> Manage Skills
             </a>
-            <a href="#" class="quick-link-item" onclick="switchTab('about'); return false;">
-              <i class="fas fa-user-edit"></i>
-              <span class="quick-link-text">Edit About Me</span>
+            <a href="#" class="quick-link-item" data-switch-tab="quick-add">
+              <i class="fas fa-bolt"></i> Quick Add by URL
+            </a>
+            <a href="#" class="quick-link-item" data-switch-tab="about">
+              <i class="fas fa-user-pen"></i> Edit About Bio
+            </a>
+            <a href="#" class="quick-link-item" id="create-admin-doc-btn">
+              <i class="fas fa-user-shield"></i> Register Admin Doc
             </a>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i class="fas fa-info-circle"></i> How to Add Projects</div>
-          <ol style="padding-left: 20px; line-height: 2; color: var(--text-muted); font-size: 0.9rem;">
-            <li>Go to <strong style="color:var(--text);">github.com/singhdeep4</strong> and open any repository</li>
-            <li>Copy the repository URL (e.g. <code style="background:var(--input-bg);padding:2px 6px;border-radius:4px;">https://github.com/singhdeep4/repo-name</code>)</li>
-            <li>Use the <strong style="color:var(--text);">Quick Add</strong> tab — paste name + URL to add instantly</li>
-            <li>Or use <strong style="color:var(--text);">Projects</strong> tab to add with a custom thumbnail image</li>
-          </ol>
         </div>
       </div>
 
       <!-- ===== PROJECTS TAB ===== -->
       <div class="tab-panel" id="tab-projects">
         <div class="section-header">
+          <span class="section-eyebrow">Showcase</span>
           <h2>Manage Projects</h2>
-          <p>Add new projects with full details or remove existing ones.</p>
+          <p>Add projects with Live Demo, GitHub, and LinkedIn links, or edit existing entries.</p>
         </div>
 
-        <!-- Add Project Form -->
         <div class="card">
           <div class="card-title"><i class="fas fa-plus-circle"></i> Add New Project</div>
           <form id="upload-form">
             <div class="form-row">
               <div class="form-group">
-                <label>Project Title *</label>
-                <input type="text" id="proj-title" placeholder="e.g. My Awesome App" required>
+                <label for="proj-title">Project Title *</label>
+                <input type="text" id="proj-title" placeholder="e.g. Ayurkaya Clinic" required>
               </div>
               <div class="form-group">
-                <label>GitHub Link</label>
+                <label for="proj-live">Live Site URL</label>
+                <input type="url" id="proj-live" placeholder="https://your-project.vercel.app/">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="proj-github">GitHub Repo URL</label>
                 <input type="url" id="proj-github" placeholder="https://github.com/singhdeep4/...">
+              </div>
+              <div class="form-group">
+                <label for="proj-linkedin">LinkedIn Post URL</label>
+                <input type="url" id="proj-linkedin" placeholder="https://linkedin.com/posts/...">
               </div>
             </div>
 
             <div class="form-group">
-              <label>LinkedIn / Demo Link (optional)</label>
-              <input type="url" id="proj-linkedin" placeholder="https://linkedin.com/in/... or demo link">
+              <label for="proj-desc">Description *</label>
+              <textarea id="proj-desc" rows="3" placeholder="What does it solve? Key features and tech stack…" required></textarea>
             </div>
 
             <div class="form-group">
-              <label>Description *</label>
-              <textarea id="proj-desc" rows="3" placeholder="Describe what you built, technologies used, your role..." required></textarea>
+              <label for="proj-tags">Tech Tags</label>
+              <input type="text" id="proj-tags" placeholder="e.g. React, Firebase, IoT (comma-separated)">
             </div>
 
-            <div class="form-group">
-              <label>Tech Tags (optional)</label>
-              <input type="text" id="proj-tags" placeholder="e.g. React, Firebase, Python (comma-separated)">
-              <div class="form-hint">These will appear as tags on the project card.</div>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-full" id="submit-btn" style="margin-top: 16px;">
-              <i class="fas fa-plus-circle"></i> Add Project
+            <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+              <i class="fas fa-plus"></i> Add Project
             </button>
           </form>
         </div>
 
-        <!-- Existing Projects -->
         <div class="card">
-          <div class="card-title"><i class="fas fa-list"></i> Current Projects</div>
-          <div class="project-list" id="admin-project-list">
+          <div class="card-title"><i class="fas fa-list"></i> Current Firestore Projects</div>
+          <div class="item-list" id="admin-project-list">
             <div class="empty-state">
               <i class="fas fa-folder-open"></i>
-              <p>No projects yet. Add your first one above!</p>
+              <p>Loading projects…</p>
             </div>
           </div>
         </div>
@@ -989,8 +1102,9 @@
       <!-- ===== SKILLS TAB ===== -->
       <div class="tab-panel" id="tab-skills">
         <div class="section-header">
+          <span class="section-eyebrow">Tech Stack</span>
           <h2>Manage Skills</h2>
-          <p>Add or remove the skills displayed on your portfolio.</p>
+          <p>Add, edit, or delete skills shown in the portfolio’s filterable stack section.</p>
         </div>
 
         <div class="card">
@@ -998,47 +1112,54 @@
           <form id="skill-form">
             <div class="form-row">
               <div class="form-group">
-                <label>Skill Name *</label>
-                <input type="text" id="skill-name" placeholder="e.g. React.js" required>
+                <label for="skill-name">Skill Name *</label>
+                <input type="text" id="skill-name" placeholder="e.g. AutoCAD" required>
               </div>
               <div class="form-group">
-                <label>Category *</label>
+                <label for="skill-category">Category *</label>
                 <select id="skill-category" required>
                   <option value="frontend">Frontend</option>
-                  <option value="backend">Backend</option>
+                  <option value="backend">Backend &amp; DB</option>
                   <option value="iot">AI &amp; IoT</option>
                   <option value="tools">Tools &amp; Cloud</option>
                 </select>
               </div>
             </div>
 
-            <div class="form-group">
-              <label>Icon Class</label>
-              <input type="text" id="skill-icon" placeholder="e.g. fab fa-react">
-              <div class="form-hint">Use a FontAwesome icon class. Leave blank to use a default icon.</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="skill-icon">FontAwesome Icon Class</label>
+                <input type="text" id="skill-icon" placeholder="e.g. fas fa-drafting-compass">
+                <div class="form-hint">Optional — leaves blank for category default.</div>
+              </div>
+              <div class="form-group">
+                <label for="skill-progress">Proficiency (%)</label>
+                <input type="number" id="skill-progress" min="10" max="100" value="85">
+              </div>
             </div>
 
             <div class="form-group">
-              <label>Tech Tags (optional)</label>
-              <input type="text" id="skill-tags" placeholder="e.g. React, JavaScript, JSX">
-              <div class="form-hint">These tags help map skills to projects by technology.</div>
+              <label for="skill-tags">Matching Tags</label>
+              <input type="text" id="skill-tags" placeholder="e.g. cad, drafting, engineering (comma-separated)">
             </div>
 
-            <button type="submit" class="btn btn-primary btn-full" id="skill-add-btn" style="margin-top: 16px;">
-              <i class="fas fa-plus-circle"></i> Add Skill
-            </button>
-            <button type="button" class="btn btn-secondary btn-full" id="import-default-skills" style="margin-top: 12px;">
-              <i class="fas fa-download"></i> Import Default Skills
-            </button>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" id="skill-add-btn" style="flex:1;">
+                <i class="fas fa-plus"></i> Add Skill
+              </button>
+              <button type="button" class="btn btn-secondary" id="import-default-skills">
+                <i class="fas fa-download"></i> Import Default Skills
+              </button>
+            </div>
           </form>
         </div>
 
         <div class="card">
-          <div class="card-title"><i class="fas fa-list"></i> Current Skills</div>
-          <div class="project-list" id="admin-skill-list">
+          <div class="card-title"><i class="fas fa-list"></i> Current Firestore Skills</div>
+          <div class="item-list" id="admin-skill-list">
             <div class="empty-state">
-              <i class="fas fa-lightbulb"></i>
-              <p>No skills yet. Add your first one above!</p>
+              <i class="fas fa-layer-group"></i>
+              <p>Loading skills…</p>
             </div>
           </div>
         </div>
@@ -1047,107 +1168,100 @@
       <!-- ===== QUICK ADD TAB ===== -->
       <div class="tab-panel" id="tab-quick-add">
         <div class="section-header">
+          <span class="section-eyebrow">Fast Entry</span>
           <h2>Quick Add Project</h2>
-          <p>Add a project instantly by just providing a name and link — no image needed!</p>
-        </div>
-
-        <div class="github-links-card">
-          <h3><i class="fab fa-github"></i> &nbsp;Get Your GitHub Project URLs</h3>
-          <p>Visit your GitHub profile, open any repository, and copy the URL from your browser address bar.</p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="https://github.com/singhdeep4?tab=repositories" target="_blank" class="github-profile-link">
-              <i class="fab fa-github"></i> Open My GitHub Repositories →
-            </a>
-          </div>
+          <p>Paste a title and URL (Live Demo or GitHub) to publish immediately.</p>
         </div>
 
         <div class="card">
           <div class="card-title"><i class="fas fa-bolt"></i> Quick Add Form</div>
           <form id="quick-add-form">
-            <div class="form-group">
-              <label>Project Name *</label>
-              <input type="text" id="qa-title" placeholder="e.g. Portfolio Website" required>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="qa-title">Project Name *</label>
+                <input type="text" id="qa-title" placeholder="e.g. Smart Home Dashboard" required>
+              </div>
+              <div class="form-group">
+                <label for="qa-link">Live / GitHub URL *</label>
+                <input type="url" id="qa-link" placeholder="https://…" required>
+              </div>
             </div>
             <div class="form-group">
-              <label>Project URL *</label>
-              <input type="url" id="qa-link" placeholder="https://github.com/singhdeep4/..." required>
-              <div class="form-hint">Paste your GitHub repo URL or live project URL here.</div>
+              <label for="qa-desc">Short Description</label>
+              <textarea id="qa-desc" rows="2" placeholder="One-line summary of the project…"></textarea>
             </div>
             <div class="form-group">
-              <label>Short Description</label>
-              <textarea id="qa-desc" rows="2" placeholder="Brief description of what this project does..."></textarea>
-            </div>
-            <div class="form-group">
-              <label>Tech Tags (optional)</label>
+              <label for="qa-tags">Tech Tags</label>
               <input type="text" id="qa-tags" placeholder="e.g. HTML, CSS, JavaScript">
             </div>
             <button type="submit" class="btn btn-primary btn-full">
-              <i class="fas fa-rocket"></i> Add Project Instantly
+              <i class="fas fa-rocket"></i> Publish Immediately
             </button>
           </form>
         </div>
 
         <div class="card">
-          <div class="card-title"><i class="fas fa-lightbulb"></i> Suggested Projects to Add</div>
-          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">Click "Use This" to pre-fill the form with a GitHub project link format.</p>
-          <div class="project-list">
-            <div class="project-item">
-              <div class="project-item-thumb">🌐</div>
-              <div class="project-item-info">
-                <strong>Portfolio Website</strong>
-                <span>github.com/singhdeep4/deep-singh-portfolio</span>
+          <div class="card-title"><i class="fas fa-sparkles"></i> Quick Templates</div>
+          <div class="item-list">
+            <div class="list-item">
+              <div class="list-item-icon"><i class="fas fa-clinic-medical"></i></div>
+              <div class="list-item-info">
+                <strong>Ayurkaya Clinic</strong>
+                <span class="list-item-meta">https://ayurkaya-clinic-ochre.vercel.app/</span>
               </div>
-              <div class="project-item-actions">
-                <button class="btn btn-ghost btn-sm" onclick="prefillQuickAdd('Portfolio Website', 'https://github.com/singhdeep4/deep-singh-portfolio', 'My personal portfolio website built with HTML, CSS, and JavaScript')">Use This</button>
+              <div class="list-item-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-prefill-title="Ayurkaya Clinic" data-prefill-url="https://ayurkaya-clinic-ochre.vercel.app/" data-prefill-desc="Modern clinic website built for Ayurkaya Clinics with clean service presentation and responsive layout." data-prefill-tags="Web App, Frontend, Vercel">Use Template</button>
               </div>
             </div>
-            <div class="project-item">
-              <div class="project-item-thumb">🔗</div>
-              <div class="project-item-info">
-                <strong>Browse All Repos</strong>
-                <span>Find more projects at github.com/singhdeep4</span>
+            <div class="list-item">
+              <div class="list-item-icon"><i class="fas fa-globe"></i></div>
+              <div class="list-item-info">
+                <strong>Portfolio Website</strong>
+                <span class="list-item-meta">github.com/singhdeep4/deep-singh-portfolio</span>
               </div>
-              <div class="project-item-actions">
-                <a href="https://github.com/singhdeep4?tab=repositories" target="_blank" class="btn btn-ghost btn-sm">Open →</a>
+              <div class="list-item-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-prefill-title="Portfolio Website" data-prefill-url="https://github.com/singhdeep4/deep-singh-portfolio" data-prefill-desc="My personal portfolio website with a dynamic Firebase-powered admin panel." data-prefill-tags="HTML, CSS, JavaScript, Firebase">Use Template</button>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ===== ABOUT ME TAB ===== -->
+      <!-- ===== ABOUT TAB ===== -->
       <div class="tab-panel" id="tab-about">
         <div class="section-header">
+          <span class="section-eyebrow">Profile</span>
           <h2>Edit About Me</h2>
-          <p>Update the bio text that appears on your portfolio's About section.</p>
+          <p>Update the two bio paragraphs shown in the portfolio’s About bento card.</p>
         </div>
 
         <div class="card">
-          <div class="card-title"><i class="fas fa-user-edit"></i> Bio Editor</div>
+          <div class="card-title"><i class="fas fa-user-pen"></i> Bio Editor</div>
           <div class="form-group">
-            <label>Paragraph 1</label>
-            <textarea id="about-p1" rows="4" placeholder="Your main introduction..."></textarea>
+            <label for="about-p1">Paragraph 1 *</label>
+            <textarea id="about-p1" rows="4" placeholder="Your main introduction…"></textarea>
           </div>
           <div class="form-group">
-            <label>Paragraph 2</label>
-            <textarea id="about-p2" rows="4" placeholder="Your passion and interests..."></textarea>
+            <label for="about-p2">Paragraph 2</label>
+            <textarea id="about-p2" rows="4" placeholder="Your passion and goals…"></textarea>
           </div>
-          <button class="btn btn-primary" id="save-about-btn" onclick="saveAbout()">
-            <i class="fas fa-save"></i> Save Changes
+          <button type="button" class="btn btn-primary" id="save-about-btn">
+            <i class="fas fa-save"></i> Save Bio
           </button>
         </div>
 
         <div class="card">
-          <div class="card-title"><i class="fas fa-eye"></i> Current Preview</div>
-          <div class="about-preview" id="about-preview">Loading current bio...</div>
+          <div class="card-title"><i class="fas fa-eye"></i> Preview</div>
+          <div class="about-preview" id="about-preview">Loading current bio…</div>
         </div>
       </div>
 
-      <!-- ===== CONTACT DETAILS TAB ===== -->
+      <!-- ===== CONTACT TAB ===== -->
       <div class="tab-panel" id="tab-contact">
         <div class="section-header">
-          <h2>Edit Contact Details</h2>
-          <p>Update the email, phone number, and social links displayed on your portfolio.</p>
+          <span class="section-eyebrow">Channels</span>
+          <h2>Contact Details</h2>
+          <p>Update email, phone, and social links displayed on your portfolio.</p>
         </div>
 
         <div class="card">
@@ -1155,115 +1269,131 @@
           <form id="contact-form">
             <div class="form-row">
               <div class="form-group">
-                <label>Email Address</label>
+                <label for="contact-email">Email Address</label>
                 <input type="email" id="contact-email" placeholder="deep2006deep@gmail.com">
               </div>
               <div class="form-group">
-                <label>Phone Number</label>
+                <label for="contact-phone">Phone Number</label>
                 <input type="text" id="contact-phone" placeholder="+91 9876543210">
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>LinkedIn Profile URL</label>
+                <label for="contact-linkedin">LinkedIn URL</label>
                 <input type="url" id="contact-linkedin" placeholder="https://linkedin.com/in/deepsingh7208">
               </div>
               <div class="form-group">
-                <label>GitHub Profile URL</label>
+                <label for="contact-github">GitHub URL</label>
                 <input type="url" id="contact-github" placeholder="https://github.com/singhdeep4">
               </div>
             </div>
             <div class="form-group">
-              <label>Instagram Profile URL</label>
+              <label for="contact-instagram">Instagram URL</label>
               <input type="url" id="contact-instagram" placeholder="https://instagram.com/deep_2xx6">
             </div>
             <button type="submit" class="btn btn-primary" id="save-contact-btn">
-              <i class="fas fa-save"></i> Save Contact Details
+              <i class="fas fa-save"></i> Save Contact Info
             </button>
           </form>
         </div>
       </div>
+    </main>
+  </div>
 
-    </div><!-- /dashboard-content -->
-  </div><!-- /dashboard-screen -->
-
-  <!-- Edit Project Modal -->
-  <div id="edit-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); z-index:10000; align-items:center; justify-content:center; padding:20px;">
-    <div style="background: #0f172a; border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.7);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-        <h3 style="font-size:1.2rem; font-weight:700; display:flex; align-items:center; gap:8px;"><i class="fas fa-edit" style="color:var(--accent-light);"></i> Edit Project</h3>
-        <button onclick="closeEditModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer; padding:4px;"><i class="fas fa-times"></i></button>
+  <!-- ===== EDIT PROJECT MODAL ===== -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3><i class="fas fa-pen"></i> Edit Project</h3>
+        <button type="button" class="modal-close" data-close-modal="edit-modal" aria-label="Close"><i class="fas fa-times"></i></button>
       </div>
       <form id="edit-project-form">
         <input type="hidden" id="edit-proj-id">
         <div class="form-row">
           <div class="form-group">
-            <label>Project Title *</label>
+            <label for="edit-proj-title">Project Title *</label>
             <input type="text" id="edit-proj-title" required>
           </div>
           <div class="form-group">
-            <label>GitHub Link</label>
-            <input type="url" id="edit-proj-github" placeholder="https://github.com/...">
+            <label for="edit-proj-live">Live Site URL</label>
+            <input type="url" id="edit-proj-live" placeholder="https://…">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-proj-github">GitHub Link</label>
+            <input type="url" id="edit-proj-github" placeholder="https://github.com/…">
+          </div>
+          <div class="form-group">
+            <label for="edit-proj-linkedin">LinkedIn Link</label>
+            <input type="url" id="edit-proj-linkedin" placeholder="https://linkedin.com/…">
           </div>
         </div>
         <div class="form-group">
-          <label>LinkedIn / Demo Link</label>
-          <input type="url" id="edit-proj-linkedin" placeholder="https://linkedin.com/...">
-        </div>
-        <div class="form-group">
-          <label>Description *</label>
+          <label for="edit-proj-desc">Description *</label>
           <textarea id="edit-proj-desc" rows="3" required></textarea>
         </div>
         <div class="form-group">
-          <label>Tech Tags</label>
+          <label for="edit-proj-tags">Tech Tags</label>
           <input type="text" id="edit-proj-tags" placeholder="e.g. React, Firebase, Python">
         </div>
-        <div style="display:flex; gap:12px; margin-top:24px;">
-          <button type="submit" class="btn btn-primary" id="edit-save-btn" style="flex:1; justify-content:center;"><i class="fas fa-save"></i> Save Changes</button>
-          <button type="button" class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+        <div class="btn-row" style="margin-top:20px;">
+          <button type="submit" class="btn btn-primary" id="edit-save-btn" style="flex:1;"><i class="fas fa-save"></i> Save Changes</button>
+          <button type="button" class="btn btn-ghost" data-close-modal="edit-modal">Cancel</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Status Toast -->
+  <!-- ===== EDIT SKILL MODAL ===== -->
+  <div class="modal-backdrop" id="edit-skill-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3><i class="fas fa-pen"></i> Edit Skill</h3>
+        <button type="button" class="modal-close" data-close-modal="edit-skill-modal" aria-label="Close"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="edit-skill-form">
+        <input type="hidden" id="edit-skill-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-skill-name">Skill Name *</label>
+            <input type="text" id="edit-skill-name" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-skill-category">Category *</label>
+            <select id="edit-skill-category" required>
+              <option value="frontend">Frontend</option>
+              <option value="backend">Backend &amp; DB</option>
+              <option value="iot">AI &amp; IoT</option>
+              <option value="tools">Tools &amp; Cloud</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-skill-icon">Icon Class</label>
+            <input type="text" id="edit-skill-icon" placeholder="e.g. fab fa-react">
+          </div>
+          <div class="form-group">
+            <label for="edit-skill-progress">Proficiency (%)</label>
+            <input type="number" id="edit-skill-progress" min="10" max="100" value="85">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="edit-skill-tags">Matching Tags</label>
+          <input type="text" id="edit-skill-tags" placeholder="e.g. React, JS, Frontend">
+        </div>
+        <div class="btn-row" style="margin-top:20px;">
+          <button type="submit" class="btn btn-primary" id="edit-skill-save-btn" style="flex:1;"><i class="fas fa-save"></i> Save Skill</button>
+          <button type="button" class="btn btn-ghost" data-close-modal="edit-skill-modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
   <div class="status-toast" id="status-toast"></div>
 
   <script type="module" src="admin.js"></script>
-  <script>
-    // Tab switching
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelector(`.tab-btn[data-tab="${tabName}"]`)?.classList.add('active');
-      document.getElementById(`tab-${tabName}`)?.classList.add('active');
-    }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // Media mode toggle
-    function setMediaMode(mode) {
-      ['upload', 'url', 'none'].forEach(m => {
-        document.getElementById(`media-${m}`)?.classList.toggle('active', m === mode);
-        document.getElementById(`toggle-${m}`)?.classList.toggle('active', m === mode);
-      });
-    }
-
-    // Prefill quick add form
-    function prefillQuickAdd(title, url, desc) {
-      switchTab('quick-add');
-      document.getElementById('qa-title').value = title;
-      document.getElementById('qa-link').value = url;
-      document.getElementById('qa-desc').value = desc || '';
-      document.getElementById('qa-title').focus();
-    }
-
-    function closeEditModal() {
-      const modal = document.getElementById('edit-modal');
-      if (modal) modal.style.display = 'none';
-    }
-  </script>
 </body>
 </html>

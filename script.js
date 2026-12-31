@@ -4,9 +4,12 @@ import { collection, query, orderBy, onSnapshot, doc, getDoc } from "https://www
 // Smooth scroll effect
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', function (e) {
+    const href = this.getAttribute('href');
+    if (!href || href === '#') return;
+    const target = document.querySelector(href);
+    if (!target) return;
     e.preventDefault();
-    document.querySelector(this.getAttribute('href'))
-      .scrollIntoView({ behavior: 'smooth' });
+    target.scrollIntoView({ behavior: 'smooth' });
   });
 });
 
@@ -17,15 +20,35 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (mobileMenu && navLinks) {
     mobileMenu.addEventListener('click', function () {
-      navLinks.classList.toggle('active');
+      const isOpen = navLinks.classList.toggle('active');
+      mobileMenu.setAttribute('aria-expanded', String(isOpen));
     });
 
     // Close menu when a nav link is clicked (for mobile UX)
     navLinks.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', function () {
         navLinks.classList.remove('active');
+        mobileMenu.setAttribute('aria-expanded', 'false');
       });
     });
+  }
+
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('main section[id]');
+  const navItems = document.querySelectorAll('nav ul li a[href^="#"]');
+  if (sections.length && navItems.length) {
+    const updateActiveNav = () => {
+      const scrollPos = window.scrollY + 160;
+      let currentId = sections[0].id;
+      sections.forEach(sec => {
+        if (scrollPos >= sec.offsetTop) currentId = sec.id;
+      });
+      navItems.forEach(link => {
+        link.classList.toggle('is-active', link.getAttribute('href') === `#${currentId}`);
+      });
+    };
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    updateActiveNav();
   }
 });
 
@@ -140,30 +163,46 @@ style.innerHTML = `
 `;
 document.head.appendChild(style);
 
-// Theme Toggle Logic
+// Theme Toggle Logic — follows browser/OS theme by default & remembers manual override
 const themeToggle = document.getElementById('theme-toggle');
-const themeIcon = themeToggle.querySelector('i');
+const themeIcon = themeToggle ? themeToggle.querySelector('i') : null;
+const prefersLightQuery = window.matchMedia('(prefers-color-scheme: light)');
 
-// Check for saved user preference, if any, on load of the website
-if (localStorage.getItem('theme') === 'light') {
-  document.body.classList.add('light-mode');
-  themeIcon.classList.remove('fa-moon');
-  themeIcon.classList.add('fa-sun');
+function applyTheme(mode) {
+  const isLight = mode === 'light';
+  document.documentElement.classList.toggle('light-mode', isLight);
+  document.body.classList.toggle('light-mode', isLight);
+  if (themeIcon) {
+    themeIcon.classList.toggle('fa-sun', isLight);
+    themeIcon.classList.toggle('fa-moon', !isLight);
+  }
+  if (themeToggle) {
+    themeToggle.setAttribute('title', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    themeToggle.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+  }
 }
 
-themeToggle.addEventListener('click', () => {
-  document.body.classList.toggle('light-mode');
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light' || savedTheme === 'dark') {
+  applyTheme(savedTheme);
+} else {
+  applyTheme(prefersLightQuery.matches ? 'light' : 'dark');
+}
 
-  if (document.body.classList.contains('light-mode')) {
-    themeIcon.classList.remove('fa-moon');
-    themeIcon.classList.add('fa-sun');
-    localStorage.setItem('theme', 'light');
-  } else {
-    themeIcon.classList.remove('fa-sun');
-    themeIcon.classList.add('fa-moon');
-    localStorage.setItem('theme', 'dark');
+// Keep in sync if user changes browser/OS theme and hasn't manually picked one
+prefersLightQuery.addEventListener('change', (e) => {
+  if (!localStorage.getItem('theme')) {
+    applyTheme(e.matches ? 'light' : 'dark');
   }
 });
+
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    const nextTheme = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+    applyTheme(nextTheme);
+    localStorage.setItem('theme', nextTheme);
+  });
+}
 
 // --- LOAD PORTFOLIO PROJECTS — 3D COVERFLOW CAROUSEL ---
 (function () {
@@ -250,6 +289,103 @@ themeToggle.addEventListener('click', () => {
       .replace(/'/g, '&#39;');
   }
 
+  const FEATURED_LIMIT = 6;
+
+  // Built-in skills merged with Firestore entries (deduped by title)
+  const extraBuiltInSkills = [
+    {
+      title: 'AutoCAD',
+      category: 'tools',
+      iconClass: 'fas fa-drafting-compass',
+      progress: 82,
+      tags: 'cad, design, drafting, engineering'
+    },
+    {
+      title: 'Vibe Coding',
+      category: 'iot',
+      iconClass: 'fas fa-wand-magic-sparkles',
+      progress: 90,
+      tags: 'ai, prototyping, llm, workflow'
+    },
+    {
+      title: 'Cisco Packet Tracer',
+      category: 'tools',
+      iconClass: 'fas fa-network-wired',
+      progress: 84,
+      tags: 'networking, cisco, routing, iot'
+    },
+    {
+      title: 'MATLAB',
+      category: 'iot',
+      iconClass: 'fas fa-chart-line',
+      progress: 78,
+      tags: 'simulation, math, signals, engineering'
+    }
+  ];
+
+  // Built-in featured project merged cleanly if not already in Firestore
+  const builtInProjects = [
+    {
+      title: 'Ayurkaya Clinic',
+      description: 'Modern clinic website built for Ayurkaya Clinics with clean service presentation, responsive layout, and seamless patient experience.',
+      tags: 'Web App, Frontend, Vercel',
+      liveLink: 'https://ayurkaya-clinic-ochre.vercel.app/'
+    }
+  ];
+
+  function mergeSkills(firestoreSkills) {
+    const seen = new Set();
+    const merged = [];
+    [...firestoreSkills, ...extraBuiltInSkills].forEach(skill => {
+      const key = (skill.title || '').trim().toLowerCase();
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      merged.push(skill);
+    });
+    return merged;
+  }
+
+  function mergeProjects(firestoreProjects) {
+    const seen = new Set();
+    const merged = [];
+    [...builtInProjects, ...firestoreProjects].forEach(proj => {
+      const key = (proj.title || '').trim().toLowerCase();
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      merged.push(proj);
+    });
+    return merged;
+  }
+
+  function applySkillFilter(category) {
+    const cards = Array.from(document.querySelectorAll('#skills-grid .skill-card'));
+    const footerAction = document.getElementById('skills-footer-action');
+    const showAllBtn = document.getElementById('skills-show-all-btn');
+
+    if (category === 'featured') {
+      cards.forEach((card, idx) => {
+        card.classList.toggle('is-hidden', idx >= FEATURED_LIMIT);
+      });
+      if (footerAction) {
+        footerAction.style.display = cards.length > FEATURED_LIMIT ? 'flex' : 'none';
+      }
+      if (showAllBtn) {
+        showAllBtn.innerHTML = `View All Skills (${cards.length}) <i class="fas fa-arrow-right"></i>`;
+      }
+    } else if (category === 'all') {
+      cards.forEach(card => card.classList.remove('is-hidden'));
+      if (footerAction) footerAction.style.display = 'none';
+    } else {
+      cards.forEach(card => {
+        card.classList.toggle('is-hidden', card.getAttribute('data-category') !== category);
+      });
+      if (footerAction) footerAction.style.display = 'none';
+    }
+  }
+
+  // Expose filter helper for tab buttons & View All button
+  window.__applySkillFilter = applySkillFilter;
+
   function renderSkills(skills) {
     if (!skillsGrid) return;
 
@@ -267,6 +403,9 @@ themeToggle.addEventListener('click', () => {
     });
 
     updateSkillProjectUsage(currentProjects);
+
+    const activeTab = document.querySelector('.skills-tab.active');
+    applySkillFilter(activeTab ? activeTab.getAttribute('data-category') : 'featured');
   }
 
   function initializeSkillProjectBlocks() {
@@ -372,13 +511,15 @@ themeToggle.addEventListener('click', () => {
     projects.forEach((proj, idx) => {
       const icon = icons[idx % icons.length];
 
-      const githubUrl = proj.githubLink || proj.link || '';
+      const githubUrl = proj.githubLink || (!proj.liveLink ? proj.link : '') || '';
       const linkedinUrl = proj.linkedinLink || '';
+      const liveUrl = proj.liveLink || '';
 
       let buttonsHtml = '';
-      if (githubUrl) buttonsHtml += `<a href="${githubUrl}"   target="_blank" class="project-button btn-github"  ><i class="fab fa-github"></i> GitHub</a>`;
-      if (linkedinUrl) buttonsHtml += `<a href="${linkedinUrl}" target="_blank" class="project-button btn-linkedin"><i class="fab fa-linkedin"></i> LinkedIn</a>`;
-      if (!buttonsHtml && proj.link) buttonsHtml = `<a href="${proj.link}" target="_blank" class="project-button btn-live"><i class="fas fa-external-link-alt"></i> View</a>`;
+      if (liveUrl) buttonsHtml += `<a href="${liveUrl}" target="_blank" rel="noopener noreferrer" class="project-button btn-live"><i class="fas fa-arrow-up-right-from-square"></i> Live Site</a>`;
+      if (githubUrl) buttonsHtml += `<a href="${githubUrl}" target="_blank" rel="noopener noreferrer" class="project-button btn-github"><i class="fab fa-github"></i> GitHub</a>`;
+      if (linkedinUrl) buttonsHtml += `<a href="${linkedinUrl}" target="_blank" rel="noopener noreferrer" class="project-button btn-linkedin"><i class="fab fa-linkedin"></i> LinkedIn</a>`;
+      if (!buttonsHtml && proj.link) buttonsHtml = `<a href="${proj.link}" target="_blank" rel="noopener noreferrer" class="project-button btn-live"><i class="fas fa-external-link-alt"></i> View</a>`;
 
       const tagsHtml = proj.tags
         ? proj.tags.split(',').map(t => t.trim()).filter(Boolean)
@@ -423,22 +564,33 @@ themeToggle.addEventListener('click', () => {
     applyPositions();
   }
 
+  // Render built-in entries immediately so Ayurkaya & new skills show even before/without Firestore
+  currentProjects = mergeProjects([]);
+  buildCarousel(currentProjects);
+  renderSkills(mergeSkills([]));
+
   // Firebase listener
   const q = query(collection(db, "projects"), orderBy("createdAt", "desc"));
   onSnapshot(q, (snapshot) => {
-    const projects = [];
-    snapshot.forEach(d => projects.push(d.data()));
+    const firestoreProjects = [];
+    snapshot.forEach(d => firestoreProjects.push(d.data()));
+    const projects = mergeProjects(firestoreProjects);
     currentProjects = projects;
     buildCarousel(projects);
     updateSkillProjectUsage(projects);
+    const statProjects = document.getElementById('stat-projects-live');
+    if (statProjects) statProjects.textContent = projects.length ? `${projects.length}+` : '—';
   });
 
   // Load skill cards from Firestore
   const skillsQuery = query(collection(db, "skills"), orderBy("createdAt", "desc"));
   onSnapshot(skillsQuery, (snapshot) => {
-    const skills = [];
-    snapshot.forEach(doc => skills.push(doc.data()));
+    const firestoreSkills = [];
+    snapshot.forEach(doc => firestoreSkills.push(doc.data()));
+    const skills = mergeSkills(firestoreSkills);
     renderSkills(skills);
+    const statSkills = document.getElementById('stat-skills-live');
+    if (statSkills) statSkills.textContent = skills.length ? `${skills.length}+` : '—';
   });
 
   // Buttons
@@ -502,7 +654,7 @@ themeToggle.addEventListener('click', () => {
             <div class="contact-card-icon"><i class="fas fa-envelope"></i></div>
             <h4>Email Me</h4>
             <p>${data.email}</p>
-            <div class="contact-action-badge">Send Email ✉️</div>
+            <div class="contact-action-badge">Send Email &rarr;</div>
           </a>`;
         socialHtml += `<a href="mailto:${data.email}" target="_blank" title="Email"><i class="fas fa-envelope"></i></a>`;
       }
@@ -513,7 +665,7 @@ themeToggle.addEventListener('click', () => {
             <div class="contact-card-icon"><i class="fas fa-phone-alt"></i></div>
             <h4>Phone / Call</h4>
             <p>${data.phone}</p>
-            <div class="contact-action-badge">Call Directly 📞</div>
+            <div class="contact-action-badge">Call Directly &rarr;</div>
           </a>`;
       }
 
@@ -523,7 +675,7 @@ themeToggle.addEventListener('click', () => {
             <div class="contact-card-icon"><i class="fab fa-linkedin-in"></i></div>
             <h4>LinkedIn</h4>
             <p>Connect on LinkedIn</p>
-            <div class="contact-action-badge">View Profile 💼</div>
+            <div class="contact-action-badge">View Profile &rarr;</div>
           </a>`;
         socialHtml += `<a href="${data.linkedin}" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>`;
       }
@@ -534,7 +686,7 @@ themeToggle.addEventListener('click', () => {
             <div class="contact-card-icon"><i class="fab fa-github"></i></div>
             <h4>GitHub</h4>
             <p>Explore Code Repos</p>
-            <div class="contact-action-badge">View Repos 🐙</div>
+            <div class="contact-action-badge">View Repos &rarr;</div>
           </a>`;
         socialHtml += `<a href="${data.github}" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>`;
       }
@@ -552,19 +704,19 @@ themeToggle.addEventListener('click', () => {
           <div class="contact-card-icon"><i class="fas fa-envelope"></i></div>
           <h4>Email Me</h4>
           <p>deep2006deep@gmail.com</p>
-          <div class="contact-action-badge">Send Email ✉️</div>
+          <div class="contact-action-badge">Send Email &rarr;</div>
         </a>
         <a href="https://linkedin.com/in/deepsingh7208" target="_blank" class="contact-card" style="--card-glow:rgba(0,119,181,0.3); --card-border:#0077b5; --card-icon-color:#0077b5; --card-icon-bg:linear-gradient(135deg,#0077b5,#0e76a8); --card-shadow:rgba(0,119,181,0.4);">
           <div class="contact-card-icon"><i class="fab fa-linkedin-in"></i></div>
           <h4>LinkedIn</h4>
           <p>deepsingh7208</p>
-          <div class="contact-action-badge">View Profile 💼</div>
+          <div class="contact-action-badge">View Profile &rarr;</div>
         </a>
         <a href="https://github.com/singhdeep4" target="_blank" class="contact-card" style="--card-glow:rgba(167,139,250,0.3); --card-border:#a78bfa; --card-icon-color:#a78bfa; --card-icon-bg:linear-gradient(135deg,#7c3aed,#58a6ff); --card-shadow:rgba(124,58,237,0.4);">
           <div class="contact-card-icon"><i class="fab fa-github"></i></div>
           <h4>GitHub</h4>
           <p>singhdeep4</p>
-          <div class="contact-action-badge">View Repos 🐙</div>
+          <div class="contact-action-badge">View Repos &rarr;</div>
         </a>
       `;
     }
@@ -573,10 +725,10 @@ themeToggle.addEventListener('click', () => {
   }
 })();
 
-// --- SKILLS TAB FILTERING ---
+// --- SKILLS TAB FILTERING (Featured default + category tabs + View All) ---
 (function () {
   const tabs = document.querySelectorAll('.skills-tab');
-  const cards = document.querySelectorAll('.skill-card');
+  const showAllBtn = document.getElementById('skills-show-all-btn');
 
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
@@ -584,14 +736,16 @@ themeToggle.addEventListener('click', () => {
       tab.classList.add('active');
 
       const category = tab.getAttribute('data-category');
-
-      cards.forEach(card => {
-        if (category === 'all' || card.getAttribute('data-category') === category) {
-          card.classList.remove('is-hidden');
-        } else {
-          card.classList.add('is-hidden');
-        }
-      });
+      if (typeof window.__applySkillFilter === 'function') {
+        window.__applySkillFilter(category);
+      }
     });
   });
+
+  if (showAllBtn) {
+    showAllBtn.addEventListener('click', () => {
+      const allTab = document.querySelector('.skills-tab[data-category="all"]');
+      if (allTab) allTab.click();
+    });
+  }
 })();

@@ -1,21 +1,32 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Only users with an `/admins/{uid}` document are allowed to write site content
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
 
-    // Allow anyone to read projects and site content (About Me, Contact Details)
     match /projects/{projectDoc} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     match /siteContent/{contentDoc} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    match /skills/{skillDoc} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /admins/{adminDoc} {
-      allow read: if true;
-      allow write: if request.auth != null;
+      // Admin docs readable by authenticated users (optional)
+      allow read: if request.auth != null;
+      // Writing admin docs only allowed by existing admins
+      allow write: if isAdmin();
     }
   }
 }

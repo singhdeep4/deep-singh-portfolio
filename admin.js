@@ -1,5 +1,5 @@
-// admin.js — Full Admin Dashboard Logic
-import { auth, provider, db, storage } from "./firebase-config.js";
+// admin.js — Portfolio Admin Dashboard Logic
+import { auth, provider, db } from "./firebase-config.js";
 import {
   signInWithPopup,
   signOut,
@@ -19,29 +19,117 @@ import {
   getDoc,
   updateDoc
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-import {
-  ref,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject
-} from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
 
 // ==========================================
-// ELEMENTS
+// THEME (Follows browser/OS + remembers choice)
 // ==========================================
-const loginScreen    = document.getElementById('login-screen');
-const dashboardScreen = document.getElementById('dashboard-screen');
-const loginBtn       = document.getElementById('login-btn');
-const logoutBtn      = document.getElementById('logout-btn');
-const loginError     = document.getElementById('login-error');
+const themeToggle = document.getElementById('theme-toggle');
+const themeIcon = themeToggle ? themeToggle.querySelector('i') : null;
+const prefersLightQuery = window.matchMedia('(prefers-color-scheme: light)');
+
+function applyTheme(mode) {
+  const isLight = mode === 'light';
+  document.documentElement.classList.toggle('light-mode', isLight);
+  document.body.classList.toggle('light-mode', isLight);
+  if (themeIcon) {
+    themeIcon.classList.toggle('fa-sun', isLight);
+    themeIcon.classList.toggle('fa-moon', !isLight);
+  }
+}
+
+const savedTheme = localStorage.getItem('theme');
+applyTheme(savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersLightQuery.matches ? 'light' : 'dark'));
+
+prefersLightQuery.addEventListener('change', (e) => {
+  if (!localStorage.getItem('theme')) {
+    applyTheme(e.matches ? 'light' : 'dark');
+  }
+});
+
+themeToggle?.addEventListener('click', () => {
+  const next = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+  applyTheme(next);
+  localStorage.setItem('theme', next);
+});
+
+// ==========================================
+// TABS & MODALS
+// ==========================================
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabName}`));
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+document.querySelectorAll('[data-switch-tab]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    switchTab(link.dataset.switchTab);
+  });
+});
+
+function openModal(id) {
+  document.getElementById(id)?.classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove('open');
+}
+
+document.querySelectorAll('[data-close-modal]').forEach(btn => {
+  btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+});
+
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) backdrop.classList.remove('open');
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+// Quick Add template buttons
+document.querySelectorAll('[data-prefill-title]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchTab('quick-add');
+    document.getElementById('qa-title').value = btn.dataset.prefillTitle || '';
+    document.getElementById('qa-link').value = btn.dataset.prefillUrl || '';
+    document.getElementById('qa-desc').value = btn.dataset.prefillDesc || '';
+    document.getElementById('qa-tags').value = btn.dataset.prefillTags || '';
+    document.getElementById('qa-title').focus();
+  });
+});
+
+// ==========================================
+// ELEMENTS & HELPERS
+// ==========================================
+const loginScreen      = document.getElementById('login-screen');
+const dashboardScreen  = document.getElementById('dashboard-screen');
+const loginBtn         = document.getElementById('login-btn');
+const logoutBtn        = document.getElementById('logout-btn');
+const loginError       = document.getElementById('login-error');
 const userEmailDisplay = document.getElementById('user-email-display');
-const statusToast    = document.getElementById('status-toast');
+const statusToast      = document.getElementById('status-toast');
 
-// ==========================================
-// TOAST UTILITY
-// ==========================================
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 let toastTimer = null;
-function showToast(message, type = 'loading', duration = 4000) {
+function showToast(message, type = 'loading', duration = 3500) {
   if (toastTimer) clearTimeout(toastTimer);
   statusToast.className = `status-toast ${type}`;
 
@@ -51,7 +139,7 @@ function showToast(message, type = 'loading', duration = 4000) {
     error:   '<i class="fas fa-exclamation-circle"></i>'
   };
 
-  statusToast.innerHTML = `${icons[type] || ''} <span>${message}</span>`;
+  statusToast.innerHTML = `${icons[type] || ''}<span>${escapeHtml(message)}</span>`;
   statusToast.style.display = 'flex';
 
   if (type !== 'loading') {
@@ -61,17 +149,13 @@ function showToast(message, type = 'loading', duration = 4000) {
   }
 }
 
-function hideToast() {
-  if (toastTimer) clearTimeout(toastTimer);
-  statusToast.style.display = 'none';
-}
-
 // ==========================================
 // AUTHENTICATION
-// Default authorized admin emails (hardcoded fallback so owner can always log in)
-const ALLOWED_ADMIN_EMAILS = [
-  'deep2006deep@gmail.com'
-];
+// ==========================================
+const ALLOWED_ADMIN_EMAILS = ['deep2006deep@gmail.com'];
+const GOOGLE_ICON_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>`;
+
+let listenersStarted = false;
 
 onAuthStateChanged(auth, async (user) => {
   if (user) {
@@ -80,7 +164,6 @@ onAuthStateChanged(auth, async (user) => {
 
     if (!isAdmin) {
       try {
-        // Check if user is in the 'admins' Firestore collection
         const adminsSnap = await getDocs(collection(db, "admins"));
         adminsSnap.forEach((adminDoc) => {
           const data = adminDoc.data();
@@ -89,7 +172,7 @@ onAuthStateChanged(auth, async (user) => {
           }
         });
       } catch (err) {
-        console.warn("Could not read 'admins' Firestore collection, checking default list:", err.message);
+        console.warn("Could not read 'admins' collection:", err.message);
       }
     }
 
@@ -97,10 +180,11 @@ onAuthStateChanged(auth, async (user) => {
       showDashboard(user);
     } else {
       await signOut(auth);
-      showLoginError(`Access Denied. "${user.email}" is not an authorized admin.`);
+      showLoginError(`Access denied. "${user.email}" is not an authorized admin.`);
     }
   } else {
-    showLoginScreen();
+    loginScreen.style.display = 'flex';
+    dashboardScreen.style.display = 'none';
   }
 });
 
@@ -108,19 +192,15 @@ function showDashboard(user) {
   loginScreen.style.display = 'none';
   dashboardScreen.style.display = 'block';
   userEmailDisplay.textContent = user.email;
-  // Set avatar initial
-  document.getElementById('user-avatar').textContent = user.email[0].toUpperCase();
+  document.getElementById('user-avatar').textContent = (user.email || 'A')[0].toUpperCase();
 
-  // Load all data
-  loadProjects();
-  loadSkills();
-  loadAbout();
-  loadContactDetails();
-}
-
-function showLoginScreen() {
-  loginScreen.style.display = 'flex';
-  dashboardScreen.style.display = 'none';
+  if (!listenersStarted) {
+    listenersStarted = true;
+    loadProjects();
+    loadSkills();
+    loadAbout();
+    loadContactDetails();
+  }
 }
 
 function showLoginError(msg) {
@@ -128,17 +208,13 @@ function showLoginError(msg) {
   loginError.style.display = 'block';
 }
 
-// ==========================================
-// LOGIN BUTTON — uses POPUP (not redirect)
-// ==========================================
-loginBtn.addEventListener('click', async () => {
+loginBtn?.addEventListener('click', async () => {
   loginBtn.disabled = true;
-  loginBtn.innerHTML = '<div class="spinner" style="width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;"></div> Signing in...';
+  loginBtn.innerHTML = `<div class="spinner"></div> Signing in…`;
   loginError.style.display = 'none';
 
   try {
     await signInWithPopup(auth, provider);
-    // onAuthStateChanged will handle the rest
   } catch (err) {
     console.error("Login error:", err);
     let msg = "Login failed. Please try again.";
@@ -147,73 +223,70 @@ loginBtn.addEventListener('click', async () => {
     } else if (err.code === 'auth/popup-closed-by-user') {
       msg = "Sign-in was cancelled. Please try again.";
     } else if (err.code === 'auth/unauthorized-domain') {
-      msg = "This domain is not authorized in Firebase. Add it in Firebase Console → Authentication → Authorized Domains.";
+      msg = "This domain is not authorized in Firebase Console → Authentication → Authorized Domains.";
     }
     showLoginError(msg);
+  } finally {
     loginBtn.disabled = false;
-    loginBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg> Sign in with Google`;
+    loginBtn.innerHTML = `${GOOGLE_ICON_SVG} Sign in with Google`;
   }
 });
 
-// ==========================================
-// LOGOUT
-// ==========================================
-logoutBtn.addEventListener('click', async () => {
+logoutBtn?.addEventListener('click', async () => {
   await signOut(auth);
   showToast("Logged out successfully.", "success");
 });
 
+document.getElementById('create-admin-doc-btn')?.addEventListener('click', async (e) => {
+  e.preventDefault();
+  if (!auth.currentUser) {
+    showToast('Not signed in.', 'error');
+    return;
+  }
+  const { uid, email } = auth.currentUser;
+  if (!confirm(`Register admin document for ${email}?`)) return;
+  try {
+    showToast('Creating admin document…', 'loading');
+    await setDoc(doc(db, 'admins', uid), { email, createdAt: serverTimestamp() });
+    showToast('Admin document saved.', 'success');
+  } catch (err) {
+    showToast('Error: ' + err.message, 'error');
+  }
+});
+
 // ==========================================
-// LOAD PROJECTS (real-time)
+// DATA CACHES & DEFAULT SKILLS
 // ==========================================
-// Cache projects by ID for quick editing access
 const projectsCache = {};
 const skillsCache = {};
 
 const defaultSkills = [
-  { title: 'HTML5 & CSS3', category: 'frontend', iconClass: 'fab fa-html5', tags: 'HTML,CSS,HTML5,CSS3' },
-  { title: 'JavaScript (ES6+)', category: 'frontend', iconClass: 'fab fa-js-square', tags: 'JavaScript,ES6,JS' },
-  { title: 'React.js', category: 'frontend', iconClass: 'fab fa-react', tags: 'React,React.js,JSX' },
-  { title: 'Node.js & Express', category: 'backend', iconClass: 'fab fa-node-js', tags: 'Node.js,Express,Node' },
-  { title: 'Firebase & Firestore', category: 'backend', iconClass: 'fas fa-fire', tags: 'Firebase,Firestore,Google' },
-  { title: 'SQL & MongoDB', category: 'backend', iconClass: 'fas fa-database', tags: 'SQL,MongoDB,Database' },
-  { title: 'Python', category: 'iot', iconClass: 'fab fa-python', tags: 'Python' },
-  { title: 'Internet of Things (IoT)', category: 'iot', iconClass: 'fas fa-microchip', tags: 'IoT,Internet of Things' },
-  { title: 'Git & GitHub', category: 'tools', iconClass: 'fab fa-git-alt', tags: 'Git,GitHub,Version Control' },
-  { title: 'Vite & Modern Tooling', category: 'tools', iconClass: 'fas fa-cloud', tags: 'Vite,Tooling,Build' }
+  { title: 'HTML5 & CSS3', category: 'frontend', iconClass: 'fab fa-html5', progress: 92, tags: 'HTML, CSS, HTML5, CSS3' },
+  { title: 'JavaScript (ES6+)', category: 'frontend', iconClass: 'fab fa-js-square', progress: 88, tags: 'JavaScript, ES6, JS' },
+  { title: 'React.js', category: 'frontend', iconClass: 'fab fa-react', progress: 84, tags: 'React, React.js, JSX' },
+  { title: 'Node.js & Express', category: 'backend', iconClass: 'fab fa-node-js', progress: 80, tags: 'Node.js, Express, Node' },
+  { title: 'Firebase & Firestore', category: 'backend', iconClass: 'fas fa-fire', progress: 86, tags: 'Firebase, Firestore, Auth' },
+  { title: 'SQL & MongoDB', category: 'backend', iconClass: 'fas fa-database', progress: 78, tags: 'SQL, MongoDB, Database' },
+  { title: 'Python', category: 'iot', iconClass: 'fab fa-python', progress: 85, tags: 'Python, Scripting, ML' },
+  { title: 'Internet of Things (IoT)', category: 'iot', iconClass: 'fas fa-microchip', progress: 88, tags: 'IoT, Embedded, Sensors' },
+  { title: 'Vibe Coding', category: 'iot', iconClass: 'fas fa-wand-magic-sparkles', progress: 90, tags: 'AI, Prototyping, LLM' },
+  { title: 'MATLAB', category: 'iot', iconClass: 'fas fa-chart-line', progress: 78, tags: 'MATLAB, Simulation, Math' },
+  { title: 'AutoCAD', category: 'tools', iconClass: 'fas fa-drafting-compass', progress: 82, tags: 'AutoCAD, CAD, Drafting' },
+  { title: 'Cisco Packet Tracer', category: 'tools', iconClass: 'fas fa-network-wired', progress: 84, tags: 'Networking, Cisco, Routing' },
+  { title: 'Git & GitHub', category: 'tools', iconClass: 'fab fa-git-alt', progress: 86, tags: 'Git, GitHub, Version Control' },
+  { title: 'Vite & Modern Tooling', category: 'tools', iconClass: 'fas fa-bolt', progress: 80, tags: 'Vite, Build, Tooling' }
 ];
 
-async function importDefaultSkills() {
-  if (!confirm('Import default skill definitions into Firestore? This will add them only once.')) return;
+const categoryLabels = {
+  frontend: 'Frontend',
+  backend: 'Backend & DB',
+  iot: 'AI & IoT',
+  tools: 'Tools & Cloud'
+};
 
-  showToast('Importing default skills...', 'loading');
-
-  try {
-    const existingTitles = Object.values(skillsCache).map(skill => (skill.title || '').trim().toLowerCase());
-    const additions = defaultSkills.filter(skill => !existingTitles.includes((skill.title || '').trim().toLowerCase()));
-
-    if (!additions.length) {
-      showToast('Default skills are already present.', 'success');
-      return;
-    }
-
-    for (const skill of additions) {
-      await addDoc(collection(db, 'skills'), {
-        title: skill.title,
-        category: skill.category,
-        iconClass: skill.iconClass,
-        tags: skill.tags,
-        createdAt: serverTimestamp()
-      });
-    }
-
-    showToast('Default skills imported successfully.', 'success');
-  } catch (err) {
-    console.error('Import default skills error:', err);
-    showToast('Error importing default skills: ' + err.message, 'error');
-  }
-}
-
+// ==========================================
+// LOAD PROJECTS
+// ==========================================
 function loadProjects() {
   const listEl = document.getElementById('admin-project-list');
   const countBadge = document.getElementById('projects-count');
@@ -223,16 +296,17 @@ function loadProjects() {
 
   onSnapshot(q, (snapshot) => {
     const count = snapshot.size;
-    countBadge.textContent = count;
+    if (countBadge) countBadge.textContent = count;
     if (statEl) statEl.textContent = count;
 
+    Object.keys(projectsCache).forEach(k => delete projectsCache[k]);
     listEl.innerHTML = '';
 
     if (snapshot.empty) {
       listEl.innerHTML = `
         <div class="empty-state">
           <i class="fas fa-folder-open"></i>
-          <p>No projects yet. Add your first one above!</p>
+          <p>No Firestore projects yet. Add your first one above!</p>
         </div>`;
       return;
     }
@@ -242,30 +316,21 @@ function loadProjects() {
       const id = docSnap.id;
       projectsCache[id] = proj;
 
+      const primaryUrl = proj.liveLink || proj.githubLink || proj.link || '';
       const item = document.createElement('div');
-      item.className = 'project-item';
-
-      const tagsHtml = proj.tags
-        ? `<span style="color:var(--accent-light); font-size:0.75rem;">${escapeHtml(proj.tags)}</span>`
-        : '';
+      item.className = 'list-item';
 
       item.innerHTML = `
-        <div style="width:36px; height:36px; border-radius:8px; background:rgba(124,58,237,0.2); border:1px solid rgba(124,58,237,0.3); display:flex; align-items:center; justify-content:center; color:var(--accent-light); flex-shrink:0;">
-          <i class="fas fa-folder"></i>
-        </div>
-        <div class="project-item-info">
+        <div class="list-item-icon"><i class="fas fa-folder"></i></div>
+        <div class="list-item-info">
           <strong>${escapeHtml(proj.title)}</strong>
-          <span>${proj.link ? escapeHtml(proj.link) : 'No link provided'}</span>
-          ${tagsHtml}
+          <span class="list-item-meta">${primaryUrl ? escapeHtml(primaryUrl) : 'No URL added'}</span>
+          ${proj.tags ? `<span class="list-item-tags">${escapeHtml(proj.tags)}</span>` : ''}
         </div>
-        <div class="project-item-actions">
-          ${proj.link ? `<a href="${escapeHtml(proj.link)}" target="_blank" class="btn btn-ghost btn-sm" title="View Project"><i class="fas fa-external-link-alt"></i></a>` : ''}
-          <button class="btn btn-ghost btn-sm" onclick="openEditModal('${id}')" title="Edit Project">
-            <i class="fas fa-edit"></i> Edit
-          </button>
-          <button class="btn btn-danger btn-sm" onclick="deleteProject('${id}', '${escapeHtml(proj.title)}')" title="Delete">
-            <i class="fas fa-trash"></i>
-          </button>
+        <div class="list-item-actions">
+          ${primaryUrl ? `<a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title="Open Link"><i class="fas fa-external-link-alt"></i></a>` : ''}
+          <button type="button" class="btn btn-secondary btn-sm js-edit-project" data-id="${escapeHtml(id)}"><i class="fas fa-pen"></i> Edit</button>
+          <button type="button" class="btn btn-danger btn-sm js-delete-project" data-id="${escapeHtml(id)}" title="Delete"><i class="fas fa-trash"></i></button>
         </div>
       `;
       listEl.appendChild(item);
@@ -276,23 +341,63 @@ function loadProjects() {
   });
 }
 
+// Delegated click handlers for project list (safe against quotes/special chars)
+document.getElementById('admin-project-list')?.addEventListener('click', async (e) => {
+  const editBtn = e.target.closest('.js-edit-project');
+  if (editBtn) {
+    const id = editBtn.dataset.id;
+    const proj = projectsCache[id];
+    if (!proj) return;
+    document.getElementById('edit-proj-id').value = id;
+    document.getElementById('edit-proj-title').value = proj.title || '';
+    document.getElementById('edit-proj-live').value = proj.liveLink || '';
+    document.getElementById('edit-proj-github').value = proj.githubLink || (!proj.liveLink ? (proj.link || '') : '');
+    document.getElementById('edit-proj-linkedin').value = proj.linkedinLink || '';
+    document.getElementById('edit-proj-desc').value = proj.description || '';
+    document.getElementById('edit-proj-tags').value = proj.tags || '';
+    openModal('edit-modal');
+    return;
+  }
+
+  const delBtn = e.target.closest('.js-delete-project');
+  if (delBtn) {
+    const id = delBtn.dataset.id;
+    const proj = projectsCache[id];
+    const title = proj?.title || 'this project';
+    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    showToast('Deleting project…', 'loading');
+    try {
+      await deleteDoc(doc(db, 'projects', id));
+      showToast(`"${title}" deleted.`, 'success');
+    } catch (err) {
+      showToast('Error deleting: ' + err.message, 'error');
+    }
+  }
+});
+
+// ==========================================
+// LOAD SKILLS
+// ==========================================
 function loadSkills() {
   const listEl = document.getElementById('admin-skill-list');
   const countBadge = document.getElementById('skills-count');
+  const statEl = document.getElementById('stat-skills');
 
   const q = query(collection(db, "skills"), orderBy("createdAt", "desc"));
 
   onSnapshot(q, (snapshot) => {
     const count = snapshot.size;
-    countBadge.textContent = count;
+    if (countBadge) countBadge.textContent = count;
+    if (statEl) statEl.textContent = count;
 
+    Object.keys(skillsCache).forEach(k => delete skillsCache[k]);
     listEl.innerHTML = '';
 
     if (snapshot.empty) {
       listEl.innerHTML = `
         <div class="empty-state">
-          <i class="fas fa-lightbulb"></i>
-          <p>No skills yet. Add your first one above!</p>
+          <i class="fas fa-layer-group"></i>
+          <p>No Firestore skills yet. Add one above or click "Import Default Skills".</p>
         </div>`;
       return;
     }
@@ -302,27 +407,21 @@ function loadSkills() {
       const id = docSnap.id;
       skillsCache[id] = skill;
 
-      const tagsHtml = skill.tags
-        ? `<span style="color:var(--accent-light); font-size:0.75rem;">${escapeHtml(skill.tags)}</span>`
-        : '';
-
-      const categoryLabel = skill.category ? escapeHtml(skill.category.replace(/frontend/i, 'Frontend').replace(/backend/i, 'Backend & DB').replace(/iot/i, 'AI & IoT').replace(/tools/i, 'Tools & Cloud')) : 'Uncategorized';
+      const label = categoryLabels[(skill.category || '').toLowerCase()] || 'Uncategorized';
+      const pct = skill.progress ? ` · ${skill.progress}%` : '';
 
       const item = document.createElement('div');
-      item.className = 'project-item';
+      item.className = 'list-item';
       item.innerHTML = `
-        <div style="width:36px; height:36px; border-radius:8px; background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); display:flex; align-items:center; justify-content:center; color:var(--accent); flex-shrink:0;">
-          <i class="${escapeHtml(skill.iconClass || 'fas fa-lightbulb')}"></i>
-        </div>
-        <div class="project-item-info">
+        <div class="list-item-icon"><i class="${escapeHtml(skill.iconClass || 'fas fa-code')}"></i></div>
+        <div class="list-item-info">
           <strong>${escapeHtml(skill.title)}</strong>
-          <span>${categoryLabel}</span>
-          ${tagsHtml}
+          <span class="list-item-meta">${escapeHtml(label)}${escapeHtml(pct)}</span>
+          ${skill.tags ? `<span class="list-item-tags">${escapeHtml(skill.tags)}</span>` : ''}
         </div>
-        <div class="project-item-actions">
-          <button class="btn btn-danger btn-sm" onclick="deleteSkill('${id}', '${escapeHtml(skill.title)}')" title="Delete Skill">
-            <i class="fas fa-trash"></i>
-          </button>
+        <div class="list-item-actions">
+          <button type="button" class="btn btn-secondary btn-sm js-edit-skill" data-id="${escapeHtml(id)}"><i class="fas fa-pen"></i> Edit</button>
+          <button type="button" class="btn btn-danger btn-sm js-delete-skill" data-id="${escapeHtml(id)}" title="Delete"><i class="fas fa-trash"></i></button>
         </div>
       `;
       listEl.appendChild(item);
@@ -333,335 +432,318 @@ function loadSkills() {
   });
 }
 
-// ==========================================
-// ADD SKILL
-// ==========================================
-document.getElementById('skill-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const title = document.getElementById('skill-name').value.trim();
-  const category = document.getElementById('skill-category').value;
-  const iconClass = document.getElementById('skill-icon').value.trim();
-  const tags = document.getElementById('skill-tags').value.trim();
-  const addBtn = document.getElementById('skill-add-btn');
-
-  if (!title || !category) {
-    showToast('Skill name and category are required.', 'error');
+// Delegated click handlers for skill list
+document.getElementById('admin-skill-list')?.addEventListener('click', async (e) => {
+  const editBtn = e.target.closest('.js-edit-skill');
+  if (editBtn) {
+    const id = editBtn.dataset.id;
+    const skill = skillsCache[id];
+    if (!skill) return;
+    document.getElementById('edit-skill-id').value = id;
+    document.getElementById('edit-skill-name').value = skill.title || '';
+    document.getElementById('edit-skill-category').value = skill.category || 'tools';
+    document.getElementById('edit-skill-icon').value = skill.iconClass || '';
+    document.getElementById('edit-skill-progress').value = skill.progress || 85;
+    document.getElementById('edit-skill-tags').value = skill.tags || '';
+    openModal('edit-skill-modal');
     return;
   }
 
-  addBtn.disabled = true;
-  showToast('Saving skill...', 'loading');
+  const delBtn = e.target.closest('.js-delete-skill');
+  if (delBtn) {
+    const id = delBtn.dataset.id;
+    const skill = skillsCache[id];
+    const title = skill?.title || 'this skill';
+    if (!confirm(`Delete skill "${title}"?`)) return;
+    showToast('Deleting skill…', 'loading');
+    try {
+      await deleteDoc(doc(db, 'skills', id));
+      showToast(`Skill "${title}" deleted.`, 'success');
+    } catch (err) {
+      showToast('Error deleting skill: ' + err.message, 'error');
+    }
+  }
+});
 
+// ==========================================
+// ADD / EDIT / IMPORT SKILLS
+// ==========================================
+document.getElementById('skill-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = document.getElementById('skill-name').value.trim();
+  const category = document.getElementById('skill-category').value;
+  const iconClass = document.getElementById('skill-icon').value.trim();
+  const progress = Math.min(100, Math.max(10, Number(document.getElementById('skill-progress').value) || 85));
+  const tags = document.getElementById('skill-tags').value.trim();
+  const btn = document.getElementById('skill-add-btn');
+
+  btn.disabled = true;
+  showToast('Saving skill…', 'loading');
   try {
     await addDoc(collection(db, 'skills'), {
       title,
       category,
       iconClass,
+      progress,
       tags,
       createdAt: serverTimestamp()
     });
-
-    showToast(`Skill "${title}" added successfully!`, 'success');
+    showToast(`Skill "${title}" added!`, 'success');
     e.target.reset();
+    document.getElementById('skill-progress').value = 85;
   } catch (err) {
-    console.error('Add skill error:', err);
     showToast('Error adding skill: ' + err.message, 'error');
   } finally {
-    addBtn.disabled = false;
+    btn.disabled = false;
   }
 });
 
-document.getElementById('import-default-skills')?.addEventListener('click', importDefaultSkills);
-
-// ==========================================
-// ADD PROJECT (Upload Form)
-// ==========================================
-document.getElementById('upload-form').addEventListener('submit', async (e) => {
+document.getElementById('edit-skill-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const id = document.getElementById('edit-skill-id').value;
+  const title = document.getElementById('edit-skill-name').value.trim();
+  const category = document.getElementById('edit-skill-category').value;
+  const iconClass = document.getElementById('edit-skill-icon').value.trim();
+  const progress = Math.min(100, Math.max(10, Number(document.getElementById('edit-skill-progress').value) || 85));
+  const tags = document.getElementById('edit-skill-tags').value.trim();
+  const btn = document.getElementById('edit-skill-save-btn');
+  if (!id) return;
 
+  btn.disabled = true;
+  showToast('Updating skill…', 'loading');
+  try {
+    await updateDoc(doc(db, 'skills', id), {
+      title,
+      category,
+      iconClass,
+      progress,
+      tags,
+      updatedAt: serverTimestamp()
+    });
+    closeModal('edit-skill-modal');
+    showToast(`Skill "${title}" updated!`, 'success');
+  } catch (err) {
+    showToast('Error updating skill: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('import-default-skills')?.addEventListener('click', async () => {
+  if (!confirm('Import missing default skills (including AutoCAD, Vibe Coding, Cisco Packet Tracer, MATLAB) into Firestore?')) return;
+  showToast('Importing default skills…', 'loading');
+  try {
+    const existing = new Set(Object.values(skillsCache).map(s => (s.title || '').trim().toLowerCase()));
+    const additions = defaultSkills.filter(s => !existing.has(s.title.toLowerCase()));
+    if (!additions.length) {
+      showToast('All default skills are already in Firestore.', 'success');
+      return;
+    }
+    for (const s of additions) {
+      await addDoc(collection(db, 'skills'), {
+        title: s.title,
+        category: s.category,
+        iconClass: s.iconClass,
+        progress: s.progress,
+        tags: s.tags,
+        createdAt: serverTimestamp()
+      });
+    }
+    showToast(`Imported ${additions.length} skills!`, 'success');
+  } catch (err) {
+    showToast('Error importing skills: ' + err.message, 'error');
+  }
+});
+
+// ==========================================
+// ADD / EDIT / QUICK-ADD PROJECTS
+// ==========================================
+document.getElementById('upload-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
   const title    = document.getElementById('proj-title').value.trim();
-  const desc     = document.getElementById('proj-desc').value.trim();
+  const liveLink = document.getElementById('proj-live').value.trim();
   const github   = document.getElementById('proj-github').value.trim();
   const linkedin = document.getElementById('proj-linkedin').value.trim();
+  const desc     = document.getElementById('proj-desc').value.trim();
   const tags     = document.getElementById('proj-tags').value.trim();
-  const submitBtn = document.getElementById('submit-btn');
+  const btn      = document.getElementById('submit-btn');
 
-  submitBtn.disabled = true;
-  showToast("Saving project...", "loading");
-
+  btn.disabled = true;
+  showToast('Saving project…', 'loading');
   try {
-    await addDoc(collection(db, "projects"), {
+    await addDoc(collection(db, 'projects'), {
       title,
       description: desc,
+      liveLink,
       githubLink: github,
       linkedinLink: linkedin,
-      link: github || linkedin,
+      link: liveLink || github || linkedin,
       tags,
       createdAt: serverTimestamp()
     });
-
-    showToast(`"${title}" added successfully! 🎉`, "success");
+    showToast(`"${title}" added!`, 'success');
     e.target.reset();
-
   } catch (err) {
-    console.error("Upload error:", err);
-    showToast("Error: " + err.message, "error");
+    showToast('Error: ' + err.message, 'error');
   } finally {
-    submitBtn.disabled = false;
+    btn.disabled = false;
   }
 });
-
-// ==========================================
-// QUICK ADD FORM
-// ==========================================
-document.getElementById('quick-add-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const title = document.getElementById('qa-title').value.trim();
-  const link  = document.getElementById('qa-link').value.trim();
-  const desc  = document.getElementById('qa-desc').value.trim();
-  const tags  = document.getElementById('qa-tags').value.trim();
-
-  showToast("Adding project...", "loading");
-
-  try {
-    await addDoc(collection(db, "projects"), {
-      title,
-      description: desc || `Check out ${title} on GitHub.`,
-      link,
-      tags,
-      imageUrl: '',
-      createdAt: serverTimestamp()
-    });
-
-    showToast(`"${title}" added! Check Projects tab. 🚀`, "success");
-    e.target.reset();
-
-  } catch (err) {
-    console.error("Quick add error:", err);
-    showToast("Error: " + err.message, "error");
-  }
-});
-
-// ==========================================
-// EDIT PROJECT MODAL LOGIC
-// ==========================================
-window.openEditModal = (id) => {
-  const proj = projectsCache[id];
-  if (!proj) return;
-
-  document.getElementById('edit-proj-id').value = id;
-  document.getElementById('edit-proj-title').value = proj.title || '';
-  document.getElementById('edit-proj-github').value = proj.githubLink || proj.link || '';
-  document.getElementById('edit-proj-linkedin').value = proj.linkedinLink || '';
-  document.getElementById('edit-proj-desc').value = proj.description || '';
-  document.getElementById('edit-proj-tags').value = proj.tags || '';
-
-  const modal = document.getElementById('edit-modal');
-  if (modal) modal.style.display = 'flex';
-};
 
 document.getElementById('edit-project-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
-
   const id       = document.getElementById('edit-proj-id').value;
   const title    = document.getElementById('edit-proj-title').value.trim();
+  const liveLink = document.getElementById('edit-proj-live').value.trim();
   const github   = document.getElementById('edit-proj-github').value.trim();
   const linkedin = document.getElementById('edit-proj-linkedin').value.trim();
   const desc     = document.getElementById('edit-proj-desc').value.trim();
   const tags     = document.getElementById('edit-proj-tags').value.trim();
-  const saveBtn  = document.getElementById('edit-save-btn');
-
+  const btn      = document.getElementById('edit-save-btn');
   if (!id) return;
 
-  saveBtn.disabled = true;
-  showToast("Updating project...", "loading");
-
+  btn.disabled = true;
+  showToast('Updating project…', 'loading');
   try {
-    await updateDoc(doc(db, "projects", id), {
+    await updateDoc(doc(db, 'projects', id), {
       title,
       description: desc,
+      liveLink,
       githubLink: github,
       linkedinLink: linkedin,
-      link: github || linkedin,
+      link: liveLink || github || linkedin,
       tags,
       updatedAt: serverTimestamp()
     });
-
-    showToast(`"${title}" updated successfully! 🎉`, "success");
-    if (window.closeEditModal) window.closeEditModal();
-
+    closeModal('edit-modal');
+    showToast(`"${title}" updated!`, 'success');
   } catch (err) {
-    console.error("Edit error:", err);
-    showToast("Error updating: " + err.message, "error");
+    showToast('Error updating: ' + err.message, 'error');
   } finally {
-    saveBtn.disabled = false;
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('quick-add-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = document.getElementById('qa-title').value.trim();
+  const url   = document.getElementById('qa-link').value.trim();
+  const desc  = document.getElementById('qa-desc').value.trim();
+  const tags  = document.getElementById('qa-tags').value.trim();
+  const isGithub = /github\.com/i.test(url);
+
+  showToast('Publishing project…', 'loading');
+  try {
+    await addDoc(collection(db, 'projects'), {
+      title,
+      description: desc || `Check out ${title}.`,
+      liveLink: isGithub ? '' : url,
+      githubLink: isGithub ? url : '',
+      link: url,
+      tags,
+      createdAt: serverTimestamp()
+    });
+    showToast(`"${title}" published!`, 'success');
+    e.target.reset();
+  } catch (err) {
+    showToast('Error: ' + err.message, 'error');
   }
 });
 
 // ==========================================
-// DELETE PROJECT
+// ABOUT ME
 // ==========================================
-window.deleteProject = async (projectId, title) => {
-  if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+const defaultP1 = "Hi, I’m Deep Singh, proudly hailing from India, a land of rich heritage and endless possibilities. My educational journey began at St. Joseph's High School, followed by Shree L.R. Tiwari Junior College, where I discovered my passion for technology and innovation. I am currently pursuing B.Tech in Internet of Things (IoT) at Thakur College of Engineering and Technology, driven to create smart, connected solutions that make a meaningful impact.";
+const defaultP2 = "I am passionate about technology, innovation, and problem-solving, and I love to explore new ideas, learn new skills, and challenge myself. I believe that curiosity fuels growth, and I am always eager to experiment, create, and push the boundaries of what’s possible in the world of tech.";
 
-  showToast("Deleting project...", "loading");
-
-  try {
-    await deleteDoc(doc(db, "projects", projectId));
-    showToast(`"${title}" deleted successfully.`, "success");
-  } catch (err) {
-    console.error("Delete error:", err);
-    showToast("Error deleting: " + err.message, "error");
-  }
-};
-
-window.deleteSkill = async (skillId, title) => {
-  if (!confirm(`Delete skill "${title}"? This cannot be undone.`)) return;
-
-  showToast('Deleting skill...', 'loading');
-
-  try {
-    await deleteDoc(doc(db, 'skills', skillId));
-    showToast(`Skill "${title}" deleted successfully.`, 'success');
-  } catch (err) {
-    console.error('Delete skill error:', err);
-    showToast('Error deleting skill: ' + err.message, 'error');
-  }
-};
-
-// ==========================================
-// ABOUT ME — Load & Save
-// ==========================================
 async function loadAbout() {
-  try {
-    const docSnap = await getDoc(doc(db, "siteContent", "about"));
-    const p1El = document.getElementById('about-p1');
-    const p2El = document.getElementById('about-p2');
-    const previewEl = document.getElementById('about-preview');
+  const p1El = document.getElementById('about-p1');
+  const p2El = document.getElementById('about-p2');
+  const previewEl = document.getElementById('about-preview');
 
-    if (docSnap.exists()) {
-      const data = docSnap.data();
-      p1El.value = data.p1 || '';
-      p2El.value = data.p2 || '';
-      previewEl.innerHTML = `<p style="margin-bottom:12px;">${escapeHtml(data.p1 || '')}</p><p>${escapeHtml(data.p2 || '')}</p>`;
-    } else {
-      // Load current text from index.html as default
-      p1El.value = "Hi, I'm Deep Singh, proudly hailing from India, a land of rich heritage and endless possibilities. My educational journey began at St. Joseph's High School, followed by Shree L.R. Tiwari Junior College, where I discovered my passion for technology and innovation. I am currently pursuing B.Tech in Internet of Things (IoT) at Thakur College of Engineering and Technology, driven to create smart, connected solutions that make a meaningful impact.";
-      p2El.value = "I am passionate about technology, innovation, and problem-solving, and I love to explore new ideas, learn new skills, and challenge myself. I believe that curiosity fuels growth, and I am always in eager to do experiment, create, and push the boundaries of what's possible in the world of tech.";
-      previewEl.textContent = "No custom about text saved yet. Edit above and save.";
-    }
+  try {
+    const docSnap = await getDoc(doc(db, 'siteContent', 'about'));
+    const data = docSnap.exists() ? docSnap.data() : { p1: defaultP1, p2: defaultP2 };
+    p1El.value = data.p1 || defaultP1;
+    p2El.value = data.p2 || defaultP2;
+    previewEl.innerHTML = `<p style="margin-bottom:12px;">${escapeHtml(p1El.value)}</p><p>${escapeHtml(p2El.value)}</p>`;
   } catch (err) {
-    console.warn("Load about note:", err.message);
-    document.getElementById('about-p1').value = "Hi, I'm Deep Singh, proudly hailing from India, a land of rich heritage and endless possibilities. My educational journey began at St. Joseph's High School, followed by Shree L.R. Tiwari Junior College, where I discovered my passion for technology and innovation. I am currently pursuing B.Tech in Internet of Things (IoT) at Thakur College of Engineering and Technology, driven to create smart, connected solutions that make a meaningful impact.";
-    document.getElementById('about-p2').value = "I am passionate about technology, innovation, and problem-solving, and I love to explore new ideas, learn new skills, and challenge myself. I believe that curiosity fuels growth, and I am always in eager to do experiment, create, and push the boundaries of what's possible in the world of tech.";
+    p1El.value = defaultP1;
+    p2El.value = defaultP2;
+    previewEl.innerHTML = `<p style="margin-bottom:12px;">${escapeHtml(defaultP1)}</p><p>${escapeHtml(defaultP2)}</p>`;
   }
 }
 
-window.saveAbout = async () => {
+document.getElementById('save-about-btn')?.addEventListener('click', async () => {
   const p1 = document.getElementById('about-p1').value.trim();
   const p2 = document.getElementById('about-p2').value.trim();
-  const saveBtn = document.getElementById('save-about-btn');
+  const btn = document.getElementById('save-about-btn');
 
   if (!p1) {
-    showToast("Paragraph 1 cannot be empty.", "error");
+    showToast('Paragraph 1 cannot be empty.', 'error');
     return;
   }
 
-  saveBtn.disabled = true;
-  showToast("Saving bio...", "loading");
-
+  btn.disabled = true;
+  showToast('Saving bio…', 'loading');
   try {
-    await setDoc(doc(db, "siteContent", "about"), {
+    await setDoc(doc(db, 'siteContent', 'about'), {
       p1,
       p2,
       updatedAt: serverTimestamp()
     });
-
     document.getElementById('about-preview').innerHTML =
       `<p style="margin-bottom:12px;">${escapeHtml(p1)}</p><p>${escapeHtml(p2)}</p>`;
-
-    showToast("About Me saved! 🎉", "success");
+    showToast('About Me saved!', 'success');
   } catch (err) {
-    console.error("Save about error:", err);
-    showToast("Error saving: Update Firestore Rules in Firebase Console.", "error");
+    showToast('Error saving bio: ' + err.message, 'error');
   } finally {
-    saveBtn.disabled = false;
+    btn.disabled = false;
   }
-};
+});
 
 // ==========================================
-// CONTACT DETAILS — Load & Save
+// CONTACT DETAILS
 // ==========================================
 async function loadContactDetails() {
   try {
-    const docSnap = await getDoc(doc(db, "siteContent", "contact"));
-    if (docSnap.exists()) {
-      const data = docSnap.data();
-      document.getElementById('contact-email').value = data.email || '';
-      document.getElementById('contact-phone').value = data.phone || '';
-      document.getElementById('contact-linkedin').value = data.linkedin || '';
-      document.getElementById('contact-github').value = data.github || '';
-      document.getElementById('contact-instagram').value = data.instagram || '';
-    } else {
-      document.getElementById('contact-email').value = 'deep2006deep@gmail.com';
-      document.getElementById('contact-phone').value = '';
-      document.getElementById('contact-linkedin').value = 'https://linkedin.com/in/deepsingh7208';
-      document.getElementById('contact-github').value = 'https://github.com/singhdeep4';
-      document.getElementById('contact-instagram').value = 'https://instagram.com/deep_2xx6';
-    }
+    const docSnap = await getDoc(doc(db, 'siteContent', 'contact'));
+    const data = docSnap.exists() ? docSnap.data() : {
+      email: 'deep2006deep@gmail.com',
+      phone: '',
+      linkedin: 'https://linkedin.com/in/deepsingh7208',
+      github: 'https://github.com/singhdeep4',
+      instagram: 'https://instagram.com/deep_2xx6'
+    };
+    document.getElementById('contact-email').value = data.email || '';
+    document.getElementById('contact-phone').value = data.phone || '';
+    document.getElementById('contact-linkedin').value = data.linkedin || '';
+    document.getElementById('contact-github').value = data.github || '';
+    document.getElementById('contact-instagram').value = data.instagram || '';
   } catch (err) {
-    console.warn("Load contact note:", err.message);
-    document.getElementById('contact-email').value = 'deep2006deep@gmail.com';
-    document.getElementById('contact-phone').value = '';
-    document.getElementById('contact-linkedin').value = 'https://linkedin.com/in/deepsingh7208';
-    document.getElementById('contact-github').value = 'https://github.com/singhdeep4';
-    document.getElementById('contact-instagram').value = 'https://instagram.com/deep_2xx6';
+    console.warn('Load contact note:', err.message);
   }
 }
 
 document.getElementById('contact-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
-
-  const email = document.getElementById('contact-email').value.trim();
-  const phone = document.getElementById('contact-phone').value.trim();
-  const linkedin = document.getElementById('contact-linkedin').value.trim();
-  const github = document.getElementById('contact-github').value.trim();
-  const instagram = document.getElementById('contact-instagram').value.trim();
-  const saveBtn = document.getElementById('save-contact-btn');
-
-  saveBtn.disabled = true;
-  showToast("Saving contact info...", "loading");
+  const btn = document.getElementById('save-contact-btn');
+  btn.disabled = true;
+  showToast('Saving contact info…', 'loading');
 
   try {
-    await setDoc(doc(db, "siteContent", "contact"), {
-      email,
-      phone,
-      linkedin,
-      github,
-      instagram,
+    await setDoc(doc(db, 'siteContent', 'contact'), {
+      email: document.getElementById('contact-email').value.trim(),
+      phone: document.getElementById('contact-phone').value.trim(),
+      linkedin: document.getElementById('contact-linkedin').value.trim(),
+      github: document.getElementById('contact-github').value.trim(),
+      instagram: document.getElementById('contact-instagram').value.trim(),
       updatedAt: serverTimestamp()
     });
-
-    showToast("Contact details saved! 🎉", "success");
+    showToast('Contact details saved!', 'success');
   } catch (err) {
-    console.error("Save contact details error:", err);
-    showToast("Error saving: " + err.message, "error");
+    showToast('Error saving: ' + err.message, 'error');
   } finally {
-    saveBtn.disabled = false;
+    btn.disabled = false;
   }
 });
-
-// ==========================================
-// UTILITY — XSS safe HTML escaping
-// ==========================================
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}

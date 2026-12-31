@@ -4,299 +4,376 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Portfolio</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Deep Singh — IoT &amp; Software Developer</title>
+  <meta name="description" content="Portfolio of Deep Singh — B.Tech IoT student at TCET building smart connected systems, web apps, and AI-powered tools.">
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- FontAwesome -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
 
   <!-- AOS Animation -->
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Prevent theme flash: respect saved preference, else browser/OS theme -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      if (saved === 'light' || (!saved && prefersLight)) {
+        document.documentElement.classList.add('light-mode');
+      }
+    })();
+  </script>
 </head>
 
 <body>
+  <!-- Subtle ambient grid background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- Navigation Header -->
   <header id="header">
     <nav>
-      <div class="logo">
-        <img src="My_photo.jpg" alt="My Photo" class="profile-photo">
-        <h1>Deep Singh</h1>
-      </div>
-      <div class="menu-toggle" id="mobile-menu">
-        <span class="bar"></span>
-        <span class="bar"></span>
-        <span class="bar"></span>
-      </div>
-      <ul>
+      <a href="#home" class="logo">
+        <img src="My_photo.jpg" alt="Deep Singh" class="profile-photo">
+        <span>Deep Singh</span>
+      </a>
+
+      <ul id="nav-menu">
         <li><a href="#home">Home</a></li>
         <li><a href="#about">About</a></li>
-        <li><a href="#education">Education</a></li>
-        <li><a href="#skills">Skills</a></li>
+        <li><a href="#what-i-do">Focus</a></li>
         <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
         <li><a href="#contact">Contact</a></li>
-        <li><button id="theme-toggle" class="theme-btn" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+        <li class="nav-actions">
+          <button id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme">
+            <i class="fas fa-moon"></i>
+          </button>
         </li>
       </ul>
+
+      <div class="mobile-controls">
+        <button class="menu-toggle" id="mobile-menu" aria-label="Open menu" aria-expanded="false">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+      </div>
     </nav>
   </header>
 
-  <section id="home" class="hero">
-    <!-- Orbiting Circles Background -->
-    <div class="orbiting-container">
+  <main>
+    <!-- HERO SECTION -->
+    <section id="home" class="hero">
+      <div class="hero-inner">
+        <div class="hero-left">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span>Open to internships &amp; collaborations</span>
+          </div>
 
-      <!-- Orbit 1 -->
-      <div class="orbit orbit-1">
-        <!-- Supabase -->
-        <div class="icon-container" style="--start-angle: -60deg; --duration: 18s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 18s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/supabase.svg" alt="Supabase"></div>
-        </div>
-        <!-- Gemini -->
-        <div class="icon-container" style="--start-angle: 0deg; --duration: 18s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 18s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/gemini.svg" alt="Gemini"></div>
-        </div>
-        <!-- Make -->
-        <div class="icon-container" style="--start-angle: 60deg; --duration: 18s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 18s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/make.svg" alt="Make"></div>
-        </div>
-        <!-- Supabase Mirror -->
-        <div class="icon-container" style="--start-angle: 120deg; --duration: 18s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 18s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/supabase.svg" alt="Supabase"></div>
-        </div>
-        <!-- Gemini Mirror -->
-        <div class="icon-container" style="--start-angle: 180deg; --duration: 18s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 18s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/gemini.svg" alt="Gemini"></div>
-        </div>
-        <!-- Make Mirror -->
-        <div class="icon-container" style="--start-angle: 240deg; --duration: 18s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 18s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/make.svg" alt="Make"></div>
-        </div>
-      </div>
+          <p class="hero-greeting">Hey, I’m</p>
+          <h1 class="hero-name" id="hero-name">Deep Singh</h1>
 
-      <!-- Orbit 2 -->
-      <div class="orbit orbit-2">
-        <!-- Figma -->
-        <div class="icon-container" style="--start-angle: 0deg; --duration: 24s; animation-name: orbit-ccw;">
-          <div class="icon-inner" style="animation-name: counter-ccw; --duration: 24s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/figma.svg" alt="Figma"></div>
-        </div>
-        <!-- Slack -->
-        <div class="icon-container" style="--start-angle: -90deg; --duration: 24s; animation-name: orbit-ccw;">
-          <div class="icon-inner" style="animation-name: counter-ccw; --duration: 24s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/slack.svg" alt="Slack"></div>
-        </div>
-        <!-- Figma Mirror -->
-        <div class="icon-container" style="--start-angle: 180deg; --duration: 24s; animation-name: orbit-ccw;">
-          <div class="icon-inner" style="animation-name: counter-ccw; --duration: 24s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/figma.svg" alt="Figma"></div>
-        </div>
-        <!-- Slack Mirror -->
-        <div class="icon-container" style="--start-angle: 90deg; --duration: 24s; animation-name: orbit-ccw;">
-          <div class="icon-inner" style="animation-name: counter-ccw; --duration: 24s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/slack.svg" alt="Slack"></div>
-        </div>
-      </div>
+          <div class="typing-text">
+            <span class="typing-prefix">I’m</span>
+            <span id="typewriter"></span><span class="cursor">_</span>
+          </div>
 
-      <!-- Orbit 3 -->
-      <div class="orbit orbit-3">
-        <!-- Claude -->
-        <div class="icon-container" style="--start-angle: -60deg; --duration: 30s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 30s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/clude.svg" alt="Claude"></div>
+          <p class="hero-summary">
+            B.Tech IoT student at <strong>TCET, Mumbai</strong> crafting smart connected hardware,
+            modern web applications, and thoughtful software solutions.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#projects" class="btn btn-primary">
+              <i class="fas fa-arrow-down"></i> View Projects
+            </a>
+            <a href="Deep Resume.pdf" class="btn btn-secondary" download>
+              <i class="fas fa-download"></i> Download CV
+            </a>
+          </div>
+
+          <div class="hero-socials">
+            <a href="https://github.com/singhdeep4" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://linkedin.com/in/deepsingh7208" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="mailto:deep2006deep@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
+            <a href="https://instagram.com/deep_2xx6" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          </div>
         </div>
-        <!-- React -->
-        <div class="icon-container" style="--start-angle: 0deg; --duration: 30s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 30s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/react.svg" alt="React"></div>
-        </div>
-        <!-- Python -->
-        <div class="icon-container" style="--start-angle: 60deg; --duration: 30s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 30s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/python.svg" alt="Python"></div>
-        </div>
-        <!-- Claude Mirror -->
-        <div class="icon-container" style="--start-angle: 120deg; --duration: 30s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 30s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/clude.svg" alt="Claude"></div>
-        </div>
-        <!-- React Mirror -->
-        <div class="icon-container" style="--start-angle: 180deg; --duration: 30s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 30s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/react.svg" alt="React"></div>
-        </div>
-        <!-- Python Mirror -->
-        <div class="icon-container" style="--start-angle: 240deg; --duration: 30s; animation-name: orbit-cw;">
-          <div class="icon-inner" style="animation-name: counter-cw; --duration: 30s;"><img
-              src="https://images.shadcnspace.com/assets/svgs/python.svg" alt="Python"></div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Center Content -->
-    <div class="hero-content" style="position: relative; z-index: 10;">
-      <p class="hero-greeting">Hey there, I'm</p>
-      <h2 class="hero-name" id="hero-name">
-        <span class="letter" style="--i:0">D</span><span class="letter" style="--i:1">e</span><span class="letter"
-          style="--i:2">e</span><span class="letter" style="--i:3">p</span><span class="letter space"
-          style="--i:4">&nbsp;</span><span class="letter" style="--i:5">S</span><span class="letter"
-          style="--i:6">i</span><span class="letter" style="--i:7">n</span><span class="letter"
-          style="--i:8">g</span><span class="letter" style="--i:9">h</span>
-      </h2>
-      <div class="hero-tagline">
-        <span class="tagline-line"></span>
-        <span class="tagline-text">Developer • Creator • Innovator</span>
-        <span class="tagline-line"></span>
-      </div>
-      <div class="typing-text">
-        <span class="typing-prefix">I am</span>
-        <span id="typewriter"></span><span class="cursor">|</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="about" data-aos="fade-up" data-aos-duration="1000">
-    <h2>About Me</h2>
-    <img src="My_photo.jpg" alt="Deep Singh" class="about-photo">
-    <p>Hi, I’m Deep Singh, proudly hailing from India, a land of rich heritage and endless possibilities. My educational
-      journey began at St. Joseph's High School, followed by Shree L.R. Tiwari Junior College, where I discovered my
-      passion for technology and innovation. I am currently pursuing B.Tech in Internet of Things (IoT) at Thakur
-      College of Engineering and Technology, driven to create smart, connected solutions that make a meaningful impact.
-    </p>
-    <p>I am passionate about technology, innovation, and problem-solving, and I love to explore new ideas, learn new
-      skills, and challenge myself. I believe that curiosity fuels growth, and I am always in eager to do experiment,
-      create, and push the boundaries of what’s possible in the world of tech.</p>
-  </section>
-
-  <section id="education" data-aos="fade-up" data-aos-duration="1000">
-    <h2>Education & Experience</h2>
-    <div class="info-card">
-      <ul>
-        <li><i class="fas fa-graduation-cap"></i> Bachelor’s in Computer Science - IoT - From TCET</li>
-        <li><i class="fas fa-calendar-alt"></i> Academic Year = 2024 - 2028</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="cv" data-aos="fade-up" data-aos-duration="1000">
-    <h2>My Resume</h2>
-    <div class="info-card">
-      <p>Feel free to download my resume to learn more about my skills and experience.</p>
-      <a href="Deep Resume.pdf" class="project-button" download><i class="fas fa-download"></i> Download CV</a>
-    </div>
-  </section>
-
-  <!-- Skills & Tech Stack Section -->
-  <section id="skills" data-aos="fade-up" data-aos-duration="1000">
-    <h2>Skills & Tech Stack</h2>
-    <p class="section-subtitle">Technologies and tools I work with to turn ideas into reality.</p>
-
-    <!-- Skill Filter Tabs -->
-    <div class="skills-filter-tabs">
-      <button class="skills-tab active" data-category="all">All Skills</button>
-      <button class="skills-tab" data-category="frontend">Frontend</button>
-      <button class="skills-tab" data-category="backend">Backend & DB</button>
-      <button class="skills-tab" data-category="iot">AI & IoT</button>
-      <button class="skills-tab" data-category="tools">Tools & Cloud</button>
-    </div>
-
-    <!-- Skills Grid -->
-    <div class="skills-grid" id="skills-grid">
-      <div class="skill-placeholder">
-        <p>Loading skills from the admin panel…</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="projects" data-aos="fade-up" data-aos-duration="1000">
-    <h2>Projects</h2>
-    <p class="section-subtitle">Swipe through my work — each project is a story.</p>
-
-    <!-- 3D Coverflow Carousel -->
-    <div class="carousel-wrapper" id="projects-carousel-wrapper">
-      <!-- Cards Track -->
-      <div class="carousel-scene" id="carousel-scene">
-        <div class="carousel-track" id="carousel-track">
-          <!-- Cards injected by script.js -->
+        <div class="hero-right">
+          <div class="hero-portrait-card">
+            <div class="portrait-frame">
+              <img src="My_photo.jpg" alt="Deep Singh portrait" class="portrait-img">
+            </div>
+            <div class="portrait-meta">
+              <div class="meta-chip">
+                <i class="fas fa-microchip"></i>
+                <div>
+                  <span class="meta-label">Major</span>
+                  <span class="meta-value">B.Tech in IoT</span>
+                </div>
+              </div>
+              <div class="meta-chip">
+                <i class="fas fa-location-dot"></i>
+                <div>
+                  <span class="meta-label">Location</span>
+                  <span class="meta-value">Mumbai, India</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Nav Buttons -->
-      <button class="carousel-btn carousel-btn-prev" id="carousel-prev" aria-label="Previous project">
-        <i class="fas fa-chevron-left"></i>
-      </button>
-      <button class="carousel-btn carousel-btn-next" id="carousel-next" aria-label="Next project">
-        <i class="fas fa-chevron-right"></i>
-      </button>
+      <a href="#about" class="scroll-indicator" aria-label="Scroll to About">
+        <span>Scroll</span>
+        <i class="fas fa-chevron-down"></i>
+      </a>
+    </section>
 
-      <!-- Dot indicators -->
-      <div class="carousel-dots" id="carousel-dots"></div>
-    </div>
-
-    <!-- Empty state (hidden by default) -->
-    <p class="projects-empty" id="projects-empty" style="display:none;">✨ More amazing projects coming soon!</p>
-  </section>
-
-  <section id="contact" data-aos="fade-up" data-aos-duration="1000">
-    <h2>Contact Me</h2>
-    <p style="text-align:center; color: var(--text-muted); margin-bottom: 8px;">Let's connect — pick your preferred
-      channel below.</p>
-
-    <!-- Infinite Marquee Banner -->
-    <div class="marquee-container">
-      <div class="marquee-content">
-        <span class="marquee-item"><i class="fas fa-envelope"></i> Available for Opportunities</span>
-        <span class="marquee-item"><i class="fab fa-github"></i> Open Source Contributor</span>
-        <span class="marquee-item"><i class="fab fa-linkedin"></i> Actively Networking</span>
-        <span class="marquee-item"><i class="fas fa-laptop-code"></i> IoT Developer</span>
-        <span class="marquee-item"><i class="fas fa-rocket"></i> Building Cool Things</span>
-        <!-- Duplicate for seamless loop -->
-        <span class="marquee-item"><i class="fas fa-envelope"></i> Available for Opportunities</span>
-        <span class="marquee-item"><i class="fab fa-github"></i> Open Source Contributor</span>
-        <span class="marquee-item"><i class="fab fa-linkedin"></i> Actively Networking</span>
-        <span class="marquee-item"><i class="fas fa-laptop-code"></i> IoT Developer</span>
-        <span class="marquee-item"><i class="fas fa-rocket"></i> Building Cool Things</span>
+    <!-- ABOUT + EDUCATION BENTO -->
+    <section id="about" class="section-block" data-aos="fade-up" data-aos-duration="700">
+      <div class="section-header">
+        <span class="section-eyebrow">01 / About</span>
+        <h2>A bit about me</h2>
       </div>
-    </div>
 
-    <!-- 3D Neon Contact Cards (dynamic from Firebase) -->
-    <div class="contact-cards-grid" id="contact-cards-container">
-      <!-- Loaded dynamically by script.js -->
-    </div>
+      <div class="bento-grid">
+        <div class="bento-card bento-about">
+          <div class="bento-card-head">
+            <img src="My_photo.jpg" alt="Deep Singh" class="about-mini-photo">
+            <div>
+              <h3>Deep Singh</h3>
+              <span class="bento-sub">Developer · IoT Builder · Problem Solver</span>
+            </div>
+          </div>
+          <p>Hi, I’m Deep Singh, proudly hailing from India, a land of rich heritage and endless possibilities. My educational journey began at St. Joseph's High School, followed by Shree L.R. Tiwari Junior College, where I discovered my passion for technology and innovation. I am currently pursuing B.Tech in Internet of Things (IoT) at Thakur College of Engineering and Technology, driven to create smart, connected solutions that make a meaningful impact.</p>
+          <p>I am passionate about technology, innovation, and problem-solving, and I love to explore new ideas, learn new skills, and challenge myself. I believe that curiosity fuels growth, and I am always eager to experiment, create, and push the boundaries of what’s possible in the world of tech.</p>
+        </div>
 
-    <!-- Floating Glass Social Dock -->
-    <div style="text-align: center; margin-top: 40px;">
-      <div class="social-links" id="social-links-container">
-        <a href="mailto:deep2006deep@gmail.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a>
-        <a href="https://linkedin.com/in/deepsingh7208" target="_blank" title="LinkedIn"><i
-            class="fab fa-linkedin-in"></i></a>
-        <a href="https://github.com/singhdeep4" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
-        <a href="https://instagram.com/deep_2xx6" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+        <div class="bento-side">
+          <div class="bento-card bento-edu" id="education">
+            <div class="card-label"><i class="fas fa-graduation-cap"></i> Education</div>
+            <h3>Thakur College of Engineering &amp; Technology</h3>
+            <p class="edu-degree">B.Tech in Computer Science — Internet of Things (IoT)</p>
+            <div class="edu-meta-row">
+              <span class="edu-badge"><i class="far fa-calendar-alt"></i> 2024 – 2028</span>
+              <span class="edu-badge"><i class="fas fa-map-marker-alt"></i> Mumbai</span>
+            </div>
+          </div>
+
+          <div class="bento-card bento-resume" id="cv">
+            <div class="resume-content">
+              <div class="card-label"><i class="fas fa-file-lines"></i> Resume</div>
+              <h3>Want the full picture?</h3>
+              <p>Grab a copy of my latest resume for coursework, projects, and technical background.</p>
+            </div>
+            <a href="Deep Resume.pdf" class="btn btn-primary btn-sm" download>
+              <i class="fas fa-download"></i> Download CV
+            </a>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+
+      <!-- Compact Highlights Strip -->
+      <div class="highlights-strip">
+        <div class="highlight-item">
+          <span class="highlight-value">2028</span>
+          <span class="highlight-label">Expected Graduation</span>
+        </div>
+        <div class="highlight-divider"></div>
+        <div class="highlight-item">
+          <span class="highlight-value">IoT</span>
+          <span class="highlight-label">Core Specialization</span>
+        </div>
+        <div class="highlight-divider"></div>
+        <div class="highlight-item">
+          <span class="highlight-value" id="stat-projects-live">—</span>
+          <span class="highlight-label">Shipped Projects</span>
+        </div>
+        <div class="highlight-divider"></div>
+        <div class="highlight-item">
+          <span class="highlight-value" id="stat-skills-live">—</span>
+          <span class="highlight-label">Tech &amp; Tools</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT I DO -->
+    <section id="what-i-do" class="section-block" data-aos="fade-up" data-aos-duration="700">
+      <div class="section-header">
+        <span class="section-eyebrow">02 / Focus</span>
+        <h2>What I do</h2>
+        <p class="section-subtitle">Building practical solutions across software, connected hardware, and core algorithms.</p>
+      </div>
+
+      <div class="what-grid">
+        <article class="what-card" data-aos="fade-up" data-aos-delay="50">
+          <div class="what-top">
+            <div class="what-icon"><i class="fas fa-code"></i></div>
+            <span class="what-index">01</span>
+          </div>
+          <h3>Web &amp; App Development</h3>
+          <p>Clean, responsive frontend and backend apps built with modern JavaScript, Firebase, and lightweight tooling.</p>
+        </article>
+
+        <article class="what-card" data-aos="fade-up" data-aos-delay="120">
+          <div class="what-top">
+            <div class="what-icon"><i class="fas fa-microchip"></i></div>
+            <span class="what-index">02</span>
+          </div>
+          <h3>IoT &amp; Embedded Systems</h3>
+          <p>Designing connected systems, sensor integration, and firmware prototyping for real-world hardware projects.</p>
+        </article>
+
+        <article class="what-card" data-aos="fade-up" data-aos-delay="190">
+          <div class="what-top">
+            <div class="what-icon"><i class="fas fa-robot"></i></div>
+            <span class="what-index">03</span>
+          </div>
+          <h3>AI &amp; Data Experiments</h3>
+          <p>Exploring applied machine learning, data workflows, and practical AI integrations inside everyday products.</p>
+        </article>
+
+        <article class="what-card" data-aos="fade-up" data-aos-delay="260">
+          <div class="what-top">
+            <div class="what-icon"><i class="fas fa-brain"></i></div>
+            <span class="what-index">04</span>
+          </div>
+          <h3>Algorithms &amp; DSA</h3>
+          <p>Sharpening problem-solving through data structures, Java &amp; Python practice, and structured engineering thinking.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- PROJECTS (3rd) -->
+    <section id="projects" class="section-block" data-aos="fade-up" data-aos-duration="700">
+      <div class="section-header">
+        <span class="section-eyebrow">03 / Work</span>
+        <h2>Selected projects</h2>
+        <p class="section-subtitle">Swipe, click, or use arrow keys to explore what I’ve built.</p>
+      </div>
+
+      <div class="carousel-wrapper" id="projects-carousel-wrapper">
+        <div class="carousel-scene" id="carousel-scene">
+          <div class="carousel-track" id="carousel-track">
+            <!-- Injected by script.js -->
+          </div>
+        </div>
+
+        <button class="carousel-btn carousel-btn-prev" id="carousel-prev" aria-label="Previous project">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="carousel-btn carousel-btn-next" id="carousel-next" aria-label="Next project">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <div class="carousel-dots" id="carousel-dots"></div>
+      </div>
+
+      <p class="projects-empty" id="projects-empty" style="display:none;">More projects coming soon.</p>
+    </section>
+
+    <!-- SKILLS & TECH STACK (4th) -->
+    <section id="skills" class="section-block" data-aos="fade-up" data-aos-duration="700">
+      <div class="section-header">
+        <span class="section-eyebrow">04 / Stack</span>
+        <h2>Skills &amp; technologies</h2>
+        <p class="section-subtitle">Highlights shown by default — pick a category or select <strong>All</strong> to explore everything.</p>
+      </div>
+
+      <div class="skills-filter-tabs" role="tablist" aria-label="Filter skills by category">
+        <button class="skills-tab active" data-category="featured" role="tab">Featured</button>
+        <button class="skills-tab" data-category="frontend" role="tab">Frontend</button>
+        <button class="skills-tab" data-category="backend" role="tab">Backend &amp; DB</button>
+        <button class="skills-tab" data-category="iot" role="tab">AI &amp; IoT</button>
+        <button class="skills-tab" data-category="tools" role="tab">Tools &amp; Cloud</button>
+        <button class="skills-tab" data-category="all" role="tab">All</button>
+      </div>
+
+      <div class="skills-grid" id="skills-grid">
+        <div class="skill-placeholder">
+          <i class="fas fa-circle-notch fa-spin"></i>
+          <p>Loading skills…</p>
+        </div>
+      </div>
+
+      <div class="skills-footer-action" id="skills-footer-action" style="display:none;">
+        <button type="button" class="btn btn-secondary btn-sm" id="skills-show-all-btn">
+          View All Skills <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section-block" data-aos="fade-up" data-aos-duration="700">
+      <div class="section-header">
+        <span class="section-eyebrow">05 / Contact</span>
+        <h2>Let’s build something together</h2>
+        <p class="section-subtitle">Reach out for internships, collaborations, open-source work, or just to say hi.</p>
+      </div>
+
+      <!-- Subtle Ticker -->
+      <div class="marquee-container" aria-hidden="true">
+        <div class="marquee-content">
+          <span class="marquee-item"><i class="fas fa-circle-dot"></i> Available for Opportunities</span>
+          <span class="marquee-item"><i class="fab fa-github"></i> Open Source Contributor</span>
+          <span class="marquee-item"><i class="fas fa-microchip"></i> IoT Developer</span>
+          <span class="marquee-item"><i class="fas fa-code"></i> Full-Stack Builder</span>
+          <span class="marquee-item"><i class="fas fa-rocket"></i> Always Learning</span>
+          <span class="marquee-item"><i class="fas fa-circle-dot"></i> Available for Opportunities</span>
+          <span class="marquee-item"><i class="fab fa-github"></i> Open Source Contributor</span>
+          <span class="marquee-item"><i class="fas fa-microchip"></i> IoT Developer</span>
+          <span class="marquee-item"><i class="fas fa-code"></i> Full-Stack Builder</span>
+          <span class="marquee-item"><i class="fas fa-rocket"></i> Always Learning</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Contact Cards -->
+      <div class="contact-cards-grid" id="contact-cards-container">
+        <!-- Loaded dynamically by script.js -->
+      </div>
+
+      <!-- Social Dock -->
+      <div class="social-dock-wrap">
+        <div class="social-links" id="social-links-container">
+          <a href="mailto:deep2006deep@gmail.com" target="_blank" rel="noopener noreferrer" title="Email" aria-label="Email"><i class="fas fa-envelope"></i></a>
+          <a href="https://linkedin.com/in/deepsingh7208" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="https://github.com/singhdeep4" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><i class="fab fa-github"></i></a>
+          <a href="https://instagram.com/deep_2xx6" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <p>© 2025 Deep Singh | All Rights Reserved | <a href="admin.html"
-        style="color: var(--accent-color); text-decoration: none; font-weight: bold;"><i class="fas fa-lock"></i>
-        Admin</a></p>
+    <div class="footer-inner">
+      <p>© 2026 Deep Singh. Built with passion &amp; clean code.</p>
+      <a href="admin.html" class="admin-link"><i class="fas fa-lock"></i> Admin</a>
+    </div>
   </footer>
 
-  <button id="back-to-top" class="back-to-top-btn" title="Back to Top">
+  <button id="back-to-top" class="back-to-top-btn" aria-label="Back to top" title="Back to top">
     <i class="fas fa-arrow-up"></i>
   </button>
-
-  <!-- Vanta removed -->
 
   <script type="module" src="script.js"></script>
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>
     AOS.init({
-      once: true, // whether animation should happen only once - while scrolling down
-      offset: 100, // offset (in px) from the original trigger point
+      once: true,
+      offset: 80,
+      easing: 'ease-out-cubic'
     });
   </script>
 </body>
